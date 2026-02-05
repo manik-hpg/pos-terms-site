@@ -1,0 +1,2351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>POS Terms and Flows - Hero Plus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #e8f1ff;
+    --ink-soft: #a3b1c9;
+    --paper: #0a0a0f;
+    --panel: #141421;
+    --panel-2: #0f0f17;
+    --accent: #00f5ff;
+    --accent-2: #ff8a00;
+    --accent-3: #8cff00;
+    --border: #2a2a3a;
+    --shadow: 0 6px 0 #000;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Space Mono", "Courier New", monospace;
+    color: var(--ink);
+    background: var(--paper);
+    line-height: 1.6;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+      linear-gradient(0deg, rgba(255,255,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px),
+      radial-gradient(circle at 20% 20%, rgba(0,245,255,0.08), transparent 35%),
+      radial-gradient(circle at 80% 10%, rgba(140,255,0,0.08), transparent 35%);
+    background-size: 28px 28px, 28px 28px, 100% 100%, 100% 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { color: #ffffff; }
+  .wrap { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 36px 24px 84px; }
+  .hero {
+    background: var(--panel);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 26px;
+    box-shadow: var(--shadow);
+  }
+  .title {
+    font-family: "Press Start 2P", "Space Mono", monospace;
+    font-size: 32px;
+    line-height: 1.3;
+    margin: 0 0 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #ffffff;
+    text-shadow: 0 2px 0 #000;
+  }
+  .subtitle { font-size: 15px; color: var(--ink-soft); margin: 0 0 16px; }
+  .intro { font-size: 14px; margin: 0 0 14px; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .pill {
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: #0f0f17;
+    border: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--accent-3);
+  }
+  nav { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 0; }
+  nav a {
+    background: #0f0f17;
+    border: 2px solid var(--border);
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    box-shadow: var(--shadow);
+  }
+  nav a:hover { border-color: var(--accent); }
+
+  section { margin-top: 28px; }
+  .section-title {
+    font-family: "Press Start 2P", "Space Mono", monospace;
+    font-size: 20px;
+    margin: 0 0 12px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .section-note { font-size: 13px; color: var(--ink-soft); margin: 0 0 12px; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .card {
+    background: var(--panel);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }
+  .card h3 { margin: 0 0 8px; font-size: 16px; }
+  .card p { margin: 0 0 8px; font-size: 13px; color: var(--ink-soft); }
+  .card ul { margin: 0; padding-left: 18px; }
+  .card li { margin: 4px 0; font-size: 13px; }
+
+  .flow {
+    display: flex; flex-direction: column; gap: 10px; align-items: center;
+    background: var(--panel);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .step {
+    width: min(920px, 96%);
+    border: 2px solid #ffffff;
+    border-radius: 6px;
+    padding: 14px 16px;
+    font-size: 16px;
+    background: #0f0f17;
+    text-align: center;
+  }
+  .arrow { font-size: 20px; color: var(--accent); }
+
+  .glossary {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px;
+  }
+  .term {
+    background: var(--panel);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    position: relative;
+  }
+  .term:hover { border-color: var(--accent); }
+  .term h4 { margin: 0 0 6px; font-size: 15px; }
+  .term p { margin: 0 0 6px; font-size: 12px; color: var(--ink-soft); }
+  .term p.example { color: #c0c8e6; font-size: 12px; }
+  .term-details {
+    display: none;
+    margin-top: 8px;
+    padding: 10px;
+    background: var(--panel-2);
+    border: 1px dashed var(--border);
+    border-radius: 6px;
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+  .term.expanded .term-details { display: block; }
+  .term-details a { color: var(--accent-3); }
+  .term-details code { color: #f6d68b; }
+
+  .meta { font-size: 11px; color: #8ea0c4; margin: 0 0 6px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag {
+    background: #0f0f17; border: 1px solid var(--border); color: var(--accent-2);
+    padding: 2px 8px; border-radius: 6px; font-size: 10px; text-transform: uppercase;
+  }
+  .wiki-entry { border-left: 4px solid var(--accent); padding-left: 12px; }
+  .wiki-entry h3 { margin: 0 0 6px; font-size: 17px; }
+  .wiki-entry p { margin: 0 0 8px; font-size: 13px; color: var(--ink-soft); }
+
+  .graph-wrap { background: var(--panel); border: 2px solid var(--border); border-radius: 8px; padding: 16px; box-shadow: var(--shadow); }
+  .graph-title { font-size: 16px; margin: 0 0 10px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; color: #8ea0c4; margin-top: 8px; }
+  .legend span { background: #0f0f17; border: 1px solid var(--border); padding: 3px 8px; border-radius: 6px; }
+  .graph-wrap svg { display: block; background: #0f0f17; border-radius: 6px; }
+  .graph-svg text { fill: #e8f1ff; font-family: "Space Mono", monospace; }
+  .graph-svg rect { fill: #101624 !important; stroke: var(--accent) !important; stroke-width: 2; }
+  .graph-svg line { stroke: var(--accent-3) !important; stroke-width: 3; }
+  .graph-svg marker path { fill: var(--accent-3) !important; }
+  .graph-system rect { stroke: var(--accent-2) !important; }
+  .graph-system line { stroke: var(--accent-3) !important; }
+  .graph-system marker path { fill: var(--accent-3) !important; }
+  .graph-security rect { stroke: var(--accent) !important; }
+  .graph-security line { stroke: var(--accent) !important; }
+  .graph-security marker path { fill: var(--accent) !important; }
+
+  .guide {
+    background: linear-gradient(90deg, rgba(0,245,255,0.18) 0%, rgba(15,15,23,0.8) 70%);
+    border: 2px solid #1f2a3a;
+    border-left: 6px solid var(--accent);
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    color: #c2d2ff;
+    margin: 8px 0 12px;
+  }
+  .journey { background: var(--panel); border: 2px solid var(--border); border-radius: 8px; padding: 18px; box-shadow: var(--shadow); }
+  .journey-track { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 8px; }
+  .journey-node { border-radius: 8px; padding: 14px; border: 2px solid var(--border); background: #0f0f17; }
+  .journey-node h4 { margin: 0 0 6px; font-size: 14px; }
+  .journey-node p { margin: 0 0 6px; font-size: 12px; color: var(--ink-soft); }
+  .journey-icon { width: 42px; height: 42px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; border: 2px solid #fff; margin-bottom: 8px; background: #141421; }
+  .journey-rail { margin-top: 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .rail-dot { width: 14px; height: 14px; border-radius: 4px; background: var(--accent); border: 2px solid #000; }
+  .rail-line { height: 4px; flex: 1; background: #263148; border-radius: 6px; }
+  .badge { display: inline-block; background: #0f0f17; border: 1px solid var(--border); color: var(--accent-2); font-size: 10px; padding: 2px 8px; border-radius: 6px; margin-right: 6px; }
+  .milestones { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 10px; }
+  .milestone { background: #0f0f17; border: 2px solid var(--border); border-radius: 8px; padding: 12px; }
+  .milestone h4 { margin: 0 0 6px; font-size: 13px; }
+  .milestone p { margin: 0; font-size: 12px; color: var(--ink-soft); }
+  .callouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .callout { background: #0f0f17; border: 2px solid var(--border); border-radius: 8px; padding: 12px; }
+  .callout strong { color: var(--accent-2); }
+
+  .swimlane { background: #0f0f17; border: 2px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .lane { display: grid; grid-template-columns: 150px 1fr; border-bottom: 1px solid var(--border); }
+  .lane:last-child { border-bottom: none; }
+  .lane-header { padding: 12px; background: #101624; font-weight: 700; font-size: 12px; text-transform: uppercase; }
+  .lane-steps { padding: 12px; display: flex; flex-wrap: wrap; gap: 10px; }
+  .lane-step { background: #0f0f17; border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 11px; }
+
+  .term .icon { width: 28px; height: 28px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border); margin-bottom: 6px; background: #0f0f17; }
+  .term .icon svg { width: 18px; height: 18px; stroke: #e8f1ff; }
+
+  .details { margin-top: 6px; }
+  .details summary { cursor: pointer; color: var(--accent); font-size: 12px; }
+
+  .map { position: relative; height: 420px; background: #0f0f17; border: 2px solid var(--border); border-radius: 8px; }
+  .map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .node {
+    position: absolute;
+    background: #101624;
+    border: 2px solid #ffffff;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 11px;
+    cursor: pointer;
+    color: #ffffff;
+  }
+  .node.active { background: #1f3d4d; border-color: var(--accent); }
+  .node.related { background: #1e1a2a; border-color: var(--accent-2); }
+  .link { stroke: #4b5a7a; stroke-width: 2; }
+  .link.active { stroke: var(--accent); stroke-width: 3; }
+  .map-info { margin-top: 8px; font-size: 12px; color: var(--ink-soft); }
+  .jump-highlight { outline: 3px solid var(--accent-2); outline-offset: 2px; transition: outline 0.6s ease; }
+
+  .tt { border-bottom: 2px dotted var(--accent-3); cursor: pointer; position: relative; }
+
+  .tooltip {
+    position: fixed;
+    z-index: 999;
+    background: #0f0f17;
+    color: #f6f6f6;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 2px solid var(--accent);
+    font-size: 11px;
+    line-height: 1.4;
+    max-width: 320px;
+    display: none;
+    pointer-events: none;
+    box-shadow: 0 0 0 2px #000;
+  }
+
+  .mermaid {
+    font-family: "Space Mono", monospace;
+    font-size: 13px;
+    line-height: 1.4;
+    background: #0f0f17;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    overflow: auto;
+  }
+  .mermaid svg { width: 100%; height: auto; }
+
+  .footer { margin-top: 40px; font-size: 11px; color: var(--ink-soft); }
+
+  @media (max-width: 980px) {
+    .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    .title { font-size: 24px; }
+    .step { font-size: 14px; }
+    .lane { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero" id="top">
+      <h1 class="title">POS Terms and Flows</h1>
+      <p class="subtitle">Hero Plus + NomuPay + Sunmi. Plain language, visual guide.</p>
+      <p class="intro">This page introduces all key POS acronyms, what they mean, where they appear in the flow, and why they matter.</p>
+      <div class="pill-row">
+        <span class="pill">Updated: Feb 2026</span>
+        <span class="pill">Scope: POS card-present + security + ops</span>
+        <span class="pill">Format: flows first, glossary after</span>
+      </div>
+      <nav>
+        <a href="#players">Players</a>
+        <a href="#flows">Core Flows</a>
+        <a href="#mermaid">Mermaid Map</a>
+        <a href="#journey">Zero to Hero</a>
+        <a href="#story">Story</a>
+        <a href="#timeline">Timeline</a>
+        <a href="#modules">Modules</a>
+        <a href="#why">Why Groups</a>
+        <a href="#edges">Edge Cases</a>
+        <a href="#relations">Relations</a>
+        <a href="#graphs">Graphs</a>
+        <a href="#wiki">Wiki</a>
+        <a href="#airwallex">Airwallex</a>
+        <a href="#quiz">Quick Test</a>
+        <a href="#acronyms">Acronyms A–Z</a>
+        <a href="#ids">IDs</a>
+        <a href="#security">Security</a>
+        <a href="#keys">Keys</a>
+        <a href="#emv">EMV</a>
+        <a href="#ops">Operations</a>
+        <a href="#platforms">Platforms</a>
+        <a href="#internal">Hero Plus</a>
+        <a href="#sources">Sources</a>
+      </nav>
+    </div>
+
+    <section id="players">
+      <h2 class="section-title">Meet the Players</h2>
+      <p class="section-note">Three systems work together: device, backend, and gateway.</p>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Sunmi (Hardware)</h3>
+          <p>Physical POS terminal and device services.</p>
+          <ul>
+            <li>Sunmi P3 terminal runs the POS app</li>
+            <li>Sunmi SDK provides device ID and capabilities</li>
+            <li>Sunmi Cloud provides KSN for DUKPT</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Hero Plus (Our System)</h3>
+          <p>Authentication, API routing, storage, and notifications.</p>
+          <ul>
+            <li>POS APIs at /api/v1/pos/*</li>
+            <li>Device JWT auth + PIN token for protected features</li>
+            <li>Stores transactions in Purchase</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>NomuPay (Gateway)</h3>
+          <p>Card-present payment processing.</p>
+          <ul>
+            <li>Processes EMV transactions</li>
+            <li>Returns approval or decline</li>
+            <li>Sends webhooks for status updates</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="flows">
+      <h2 class="section-title">Core Flows</h2>
+      <p class="section-note">These are the three flows you should memorize.</p>
+
+      <div class="grid-2">
+        <div class="flow">
+          <div class="step">Sync devices from Sunmi Cloud</div>
+          <div class="arrow">↓</div>
+          <div class="step">Inject keys via Sunmi RKI</div>
+          <div class="arrow">↓</div>
+          <div class="step">Assign store + set terminal active</div>
+          <div class="arrow">↓</div>
+          <div class="step">Activation: ES256 signature</div>
+          <div class="arrow">↓</div>
+          <div class="step">Device JWT issued (HS256)</div>
+        </div>
+        <div class="flow">
+          <div class="step">Read card (EMV) and build TLV</div>
+          <div class="arrow">↓</div>
+          <div class="step">Encrypt card data using DUKPT</div>
+          <div class="arrow">↓</div>
+          <div class="step">POST /api/v1/pos/payments</div>
+          <div class="arrow">↓</div>
+          <div class="step">NomuPay POS API processes</div>
+          <div class="arrow">↓</div>
+          <div class="step">Approval or decline + RRN (STAN stored locally)</div>
+        </div>
+      </div>
+
+      <div class="flow" style="margin-top: 16px;">
+        <div class="step">Open sensitive feature</div>
+        <div class="arrow">↓</div>
+        <div class="step">Check if PIN required</div>
+        <div class="arrow">↓</div>
+        <div class="step">Enter 4-digit store PIN</div>
+        <div class="arrow">↓</div>
+        <div class="step">Receive PIN token (5 min)</div>
+        <div class="arrow">↓</div>
+        <div class="step">Access feature with Device JWT + PIN token</div>
+      </div>
+      <div class="guide">Cause and effect: if a required step is missing, the flow stops with a clear error.</div>
+      <div class="callouts">
+        <div class="callout"><strong>No Device JWT</strong> → request rejected (401).</div>
+        <div class="callout"><strong>Missing PIN token</strong> → 401 “PIN authorization required”.</div>
+        <div class="callout"><strong>5 wrong PINs</strong> → 15-minute lockout.</div>
+        <div class="callout"><strong>Webhook delayed</strong> → polling fallback.</div>
+      </div>
+    </section>
+
+    <section id="mermaid">
+      <h2 class="section-title">Mermaid Map (System Flow)</h2>
+      <p class="section-note">A big-picture flow in Mermaid so the logic is easy to scan and memorize.</p>
+      <div class="graph-wrap">
+        <div class="graph-title">POS Payment + Status Loop</div>
+        <pre class="mermaid">
+flowchart LR
+  subgraph Sunmi["Sunmi Terminal"]
+    A["Read EMV chip"]
+    B["DUKPT encrypt"]
+  end
+
+  subgraph Hero["Hero Plus"]
+    C["POST /api/v1/pos/payments"]
+    D["Purchase + STAN"]
+    G["Action Cable push"]
+  end
+
+  subgraph NomuPay["NomuPay Gateway"]
+    E["Approve / Decline"]
+    F["Webhook (JWS)"]
+  end
+
+  A --> B --> C --> E --> F --> D --> G
+        </pre>
+        <div class="legend">
+          <span>Chip data is read on-device</span>
+          <span>Encrypted data goes to Hero Plus</span>
+          <span>NomuPay decides, webhook confirms</span>
+          <span>Hero Plus pushes status to terminal</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="journey">
+      <h2 class="section-title">Zero to Hero Path (Visual Learner Map)</h2>
+      <p class="section-note">Symbolism helps memory: passport = identity, shield = security, river = payments, ledger = records, lighthouse = status.</p>
+      <div class="guide">Guide voice: You are following one payment like a story. Each symbol is a memory hook for a group of terms.</div>
+      <div class="journey">
+        <div class="journey-rail">
+          <span class="badge">Level 1</span>
+          <div class="rail-dot"></div>
+          <div class="rail-line"></div>
+          <div class="rail-dot"></div>
+          <div class="rail-line"></div>
+          <div class="rail-dot"></div>
+          <div class="rail-line"></div>
+          <div class="rail-dot"></div>
+          <div class="rail-line"></div>
+          <div class="rail-dot"></div>
+        </div>
+        <div class="journey-track">
+          <div class="journey-node">
+            <div class="journey-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1c2431" stroke-width="2">
+                <rect x="4" y="3" width="16" height="18" rx="2"></rect>
+                <line x1="8" y1="7" x2="16" y2="7"></line>
+                <line x1="8" y1="11" x2="16" y2="11"></line>
+              </svg>
+            </div>
+            <h4>Passport (Identity)</h4>
+            <p>Terminal activation proves a real device. ES256 + JWK create trust.</p>
+            <p class="meta">Terms: ES256, JWK, Device JWT</p>
+          </div>
+          <div class="journey-node">
+            <div class="journey-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1c2431" stroke-width="2">
+                <path d="M12 3l7 4v5c0 5-3.5 7.5-7 9-3.5-1.5-7-4-7-9V7l7-4z"></path>
+              </svg>
+            </div>
+            <h4>Shield (Access)</h4>
+            <p>Device JWT opens all POS APIs. PIN token unlocks sensitive actions.</p>
+            <p class="meta">Terms: JWT, PIN, HS256</p>
+          </div>
+          <div class="journey-node">
+            <div class="journey-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1c2431" stroke-width="2">
+                <path d="M2 12h20"></path>
+                <path d="M5 15c1.5-2 4-3 7-3s5.5 1 7 3"></path>
+              </svg>
+            </div>
+            <h4>River (Payment Flow)</h4>
+            <p>EMV TLV data flows through Hero Plus to NomuPay.</p>
+            <p class="meta">Terms: EMV, TLV, NomuPay</p>
+          </div>
+          <div class="journey-node">
+            <div class="journey-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1c2431" stroke-width="2">
+                <rect x="4" y="5" width="16" height="14" rx="2"></rect>
+                <line x1="8" y1="9" x2="16" y2="9"></line>
+                <line x1="8" y1="13" x2="16" y2="13"></line>
+              </svg>
+            </div>
+            <h4>Ledger (Records)</h4>
+            <p>Purchase stores STAN, RRN, and nomupay_psp_ref for reconciliation.</p>
+            <p class="meta">Terms: Purchase, STAN, RRN</p>
+          </div>
+          <div class="journey-node">
+            <div class="journey-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1c2431" stroke-width="2">
+                <path d="M12 2v20"></path>
+                <path d="M4 12h16"></path>
+                <path d="M7 12c0-3 2-5 5-5"></path>
+              </svg>
+            </div>
+            <h4>Lighthouse (Status)</h4>
+            <p>Webhooks update status and Action Cable pushes results to the terminal.</p>
+            <p class="meta">Terms: Webhook, JWS, Action Cable</p>
+          </div>
+        </div>
+        <div class="milestones">
+          <div class="milestone">
+            <h4>Level 1: Identity</h4>
+            <p>You can explain how a terminal proves it is real using ES256 and JWK.</p>
+          </div>
+          <div class="milestone">
+            <h4>Level 2: Access</h4>
+            <p>You can explain Device JWT vs PIN token and when each is required.</p>
+          </div>
+          <div class="milestone">
+            <h4>Level 3: Payment</h4>
+            <p>You can describe EMV TLV data and how DUKPT encrypts it.</p>
+          </div>
+          <div class="milestone">
+            <h4>Level 4: Proof</h4>
+            <p>You can identify STAN, RRN, and nomupay_psp_ref in a transaction.</p>
+          </div>
+          <div class="milestone">
+            <h4>Level 5: Status</h4>
+            <p>You can explain how webhooks update Purchase and notify the terminal.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="story">
+      <h2 class="section-title">Story: One Payment From Start to Finish</h2>
+      <p class="section-note">A simple narrative that ties the terms together. Read this once, then jump to any term you want to revise.</p>
+      <div class="guide">Narrator: Imagine this as a journey of a single payment, from “Hello, I am a real terminal” to “Here is your final status.”</div>
+      <div class="grid-2">
+        <div class="card wiki-entry" data-terms="Device JWT,ES256,JWK,HS256">
+          <h3>1. The terminal proves it is real</h3>
+          <p>The Sunmi device creates an ES256 signature during activation. Hero Plus verifies it and issues a Device JWT. This is the device’s “passport” for all POS APIs.</p>
+          <p class="meta">Key terms: ES256, JWK, Device JWT, HS256</p>
+          <details class="details">
+            <summary>Learn more</summary>
+            <p>Device JWTs are long-lived (90 days). When a token is within 7 days of expiry, Hero Plus returns an `X-Renewed-Token` header so the terminal can refresh it.</p>
+          </details>
+        </div>
+        <div class="card wiki-entry" data-terms="EMV,TLV,PAN,AID,TVR,TSI,CVM">
+          <h3>2. The card is read safely</h3>
+          <p>The terminal reads the chip (EMV) and builds TLV data. Sensitive card data never leaves the terminal unencrypted.</p>
+          <p class="meta">Key terms: EMV, TLV, PAN</p>
+          <details class="details">
+            <summary>Learn more</summary>
+            <p>EMV tags like AID, TVR, and TSI are used for compliance and receipts. TLV is the packaging format for these tags.</p>
+          </details>
+        </div>
+        <div class="card wiki-entry" data-terms="DUKPT,BDK,IPEK,KSN">
+          <h3>3. Encryption protects every payment</h3>
+          <p>DUKPT uses BDK + IPEK + KSN to create a unique key for each transaction. This prevents key reuse and replay.</p>
+          <p class="meta">Key terms: DUKPT, BDK, IPEK, KSN</p>
+          <details class="details">
+            <summary>Learn more</summary>
+            <p>The KSN increments each transaction. This is how the gateway knows which key to derive.</p>
+          </details>
+        </div>
+        <div class="card wiki-entry" data-terms="NomuPay,STAN,RRN,TID">
+          <h3>4. The gateway decides the outcome</h3>
+          <p>Hero Plus forwards encrypted data to NomuPay POS API. NomuPay returns approval or decline with an RRN; STAN is generated by Hero Plus.</p>
+          <p class="meta">Key terms: NomuPay, STAN, RRN, TID</p>
+          <p class="example">Example: STAN 000214, RRN 123456789012</p>
+        </div>
+        <div class="card wiki-entry" data-terms="Purchase,nomupay_psp_ref,store_id,pos_terminal_id">
+          <h3>5. We store and reconcile</h3>
+          <p>Hero Plus records the transaction in Purchase, linking the nomupay_psp_ref with store_id and pos_terminal_id for reporting.</p>
+          <p class="meta">Key terms: Purchase, nomupay_psp_ref, store_id</p>
+          <p class="example">Example: nomupay_psp_ref = pym-xxxxxxxxxxxxxxxxxxxx</p>
+        </div>
+        <div class="card wiki-entry" data-terms="Webhook,Webhooks,JWS,Action Cable">
+          <h3>6. The terminal learns the final status</h3>
+          <p>NomuPay sends a webhook. Hero Plus updates status and pushes it to the terminal via Action Cable, with polling as fallback.</p>
+          <p class="meta">Key terms: Webhook, JWS, Action Cable</p>
+          <details class="details">
+            <summary>Learn more</summary>
+            <p>Webhooks are signed (JWS). Hero Plus verifies signatures before updating records.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="timeline">
+      <h2 class="section-title">Swimlane Timeline (Who Does What)</h2>
+      <p class="section-note">Three lanes show responsibility: Terminal, Hero Plus, NomuPay.</p>
+      <div class="guide">Memory trick: if it happens on the device, it is Sunmi. If it stores or routes, it is Hero Plus. If it approves, it is NomuPay.</div>
+      <div class="swimlane">
+        <div class="lane">
+          <div class="lane-header">Terminal</div>
+          <div class="lane-steps">
+            <div class="lane-step">Generate ES256 signature</div>
+            <div class="lane-step">Read EMV chip</div>
+            <div class="lane-step">Build TLV</div>
+            <div class="lane-step">Encrypt via DUKPT</div>
+          </div>
+        </div>
+        <div class="lane">
+          <div class="lane-header">Hero Plus</div>
+          <div class="lane-steps">
+            <div class="lane-step">Verify ES256 + issue Device JWT</div>
+            <div class="lane-step">POST /api/v1/pos/payments</div>
+            <div class="lane-step">Create Purchase + STAN</div>
+            <div class="lane-step">Receive webhook and update status</div>
+          </div>
+        </div>
+        <div class="lane">
+          <div class="lane-header">NomuPay</div>
+          <div class="lane-steps">
+            <div class="lane-step">Process card-present payment</div>
+            <div class="lane-step">Return approval/decline</div>
+            <div class="lane-step">Send webhook (JWS)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="modules">
+      <h2 class="section-title">Modules (Categories) and What Each Plays</h2>
+      <p class="section-note">Think of the system as modules with clear roles. Each module owns a part of the lifecycle.</p>
+      <div class="guide">Narrator: If you forget a term, ask “Which module owns this?”</div>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Device Module (Sunmi)</h3>
+          <p>Role: hardware + device identity.</p>
+          <ul>
+            <li>Provides device ID and capabilities via SDK</li>
+            <li>Holds EMV reader and NFC hardware</li>
+            <li>Supplies KSN for DUKPT keying</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Security Module (Auth)</h3>
+          <p>Role: proves the terminal is trusted.</p>
+          <ul>
+            <li>Activation uses ES256 signatures</li>
+            <li>Device JWT authenticates all POS APIs</li>
+            <li>PIN token unlocks sensitive features</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Payments Module (Gateway)</h3>
+          <p>Role: processes card-present transactions.</p>
+          <ul>
+            <li>EMV data is packaged as TLV</li>
+            <li>Card data is DUKPT-encrypted</li>
+            <li>NomuPay returns approval or decline</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Data Module (Records)</h3>
+          <p>Role: store and reconcile transactions.</p>
+          <ul>
+            <li>Purchase holds the transaction state</li>
+            <li>STAN and RRN identify payments</li>
+            <li>nomupay_psp_ref ties to webhooks</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Ops Module (Monitoring)</h3>
+          <p>Role: keep terminals healthy and visible.</p>
+          <ul>
+            <li>Sunmi MDM checks online status</li>
+            <li>Remote control for troubleshooting</li>
+            <li>Location tracking for asset safety</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Notification Module (Realtime)</h3>
+          <p>Role: push outcomes quickly to the terminal.</p>
+          <ul>
+            <li>NomuPay webhooks update status</li>
+            <li>Action Cable pushes to terminal</li>
+            <li>Polling is the fallback path</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="why">
+      <h2 class="section-title">Chunking by “Why” (Purpose Groups)</h2>
+      <p class="section-note">Grouping by purpose helps memory. Each group answers a different question.</p>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Identity: “Who is this terminal?”</h3>
+          <ul>
+            <li>ES256, JWK, Device JWT</li>
+            <li>terminal_id, TID</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Protection: “How is data safe?”</h3>
+          <ul>
+            <li>DUKPT, BDK, IPEK, KSN</li>
+            <li>P2PE, PCI DSS, TLS</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Processing: “Who decides approval?”</h3>
+          <ul>
+            <li>EMV, TLV, CVM</li>
+            <li>NomuPay POS API</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Proof: “How do we reconcile?”</h3>
+          <ul>
+            <li>STAN, RRN</li>
+            <li>Purchase, nomupay_psp_ref</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Operations: “How do we see status?”</h3>
+          <ul>
+            <li>Webhook, JWS</li>
+            <li>Action Cable, polling</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Access: “Who can do what?”</h3>
+          <ul>
+            <li>Device JWT, PIN token</li>
+            <li>pin_required_features</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="relations">
+      <h2 class="section-title">How the Modules Relate</h2>
+      <p class="section-note">This is the “big picture” relationship map. Read top to bottom.</p>
+      <div class="guide">Narrator: Follow the arrows. Each arrow is a responsibility handoff.</div>
+      <div class="flow">
+        <div class="step">Device Module identifies the terminal (Sunmi SDK + serial)</div>
+        <div class="arrow">↓</div>
+        <div class="step">Security Module activates and issues Device JWT (ES256 → HS256)</div>
+        <div class="arrow">↓</div>
+        <div class="step">Payments Module sends EMV TLV + DUKPT encrypted data</div>
+        <div class="arrow">↓</div>
+        <div class="step">NomuPay processes and returns response (approval/decline)</div>
+        <div class="arrow">↓</div>
+        <div class="step">Data Module stores Purchase + STAN + RRN</div>
+        <div class="arrow">↓</div>
+        <div class="step">Notification Module updates the terminal (webhook → Action Cable)</div>
+      </div>
+      <div class="grid-2" style="margin-top: 16px;">
+        <div class="card">
+          <h3>Security ↔ Payments</h3>
+          <p>Device JWT must be valid before any payment API is accepted.</p>
+        </div>
+        <div class="card">
+          <h3>Data ↔ Notifications</h3>
+          <p>Status updates are always written to Purchase before the terminal is notified.</p>
+        </div>
+        <div class="card">
+          <h3>Ops ↔ Device</h3>
+          <p>Sunmi MDM watches health and can remote-control devices if issues appear.</p>
+        </div>
+        <div class="card">
+          <h3>Payments ↔ Data</h3>
+          <p>STAN/RRN/nomupay_psp_ref connect gateway results to database records.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="edges">
+      <h2 class="section-title">Edge-Case Stories (What Can Go Wrong)</h2>
+      <p class="section-note">Short stories that explain system behavior under stress. These are accurate to our POS spec.</p>
+      <div class="callouts">
+        <div class="callout">
+          <p><strong>Timeout during payment</strong>: If NomuPay times out, Hero Plus stores the transaction as not_started and runs a background inquiry job to resolve status.</p>
+        </div>
+        <div class="callout">
+          <p><strong>PIN failures</strong>: After 5 wrong PIN attempts within 15 minutes, the store PIN is locked for 15 minutes.</p>
+        </div>
+        <div class="callout">
+          <p><strong>Missing PIN token</strong>: Protected features return a 401 with “PIN authorization required”.</p>
+        </div>
+        <div class="callout">
+          <p><strong>Webhook delay</strong>: The terminal polls the status endpoint if a webhook is slow or missing.</p>
+        </div>
+        <div class="callout">
+          <p><strong>Terminal locked</strong>: If PosTerminal status is not active, the backend blocks requests and the terminal shows a locked screen.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="graphs">
+      <h2 class="section-title">Knowledge Graphs (Intuitive Maps)</h2>
+      <p class="section-note">These diagrams show how terms connect. Follow the arrows to understand cause and effect.</p>
+      <div class="guide">Narrator: Graphs are memory maps. Click a node to see its “friends.”</div>
+
+      <div class="graph-wrap">
+        <div class="graph-title">System Graph: Data and Status Flow</div>
+        <svg class="graph-svg graph-system" viewBox="0 0 980 260" width="100%" height="260" role="img" aria-label="System graph">
+          <defs>
+            <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+              <path d="M0,0 L10,3 L0,6 Z" fill="#c9703e"></path>
+            </marker>
+          </defs>
+          <rect x="20" y="40" width="170" height="60" rx="10" fill="#fff" stroke="#1c2431" stroke-width="2"></rect>
+          <text x="105" y="75" text-anchor="middle" font-size="14">Sunmi Terminal</text>
+          <rect x="260" y="40" width="200" height="60" rx="10" fill="#fff" stroke="#1c2431" stroke-width="2"></rect>
+          <text x="360" y="75" text-anchor="middle" font-size="14">Hero Plus POS API</text>
+          <rect x="540" y="40" width="180" height="60" rx="10" fill="#fff" stroke="#1c2431" stroke-width="2"></rect>
+          <text x="630" y="75" text-anchor="middle" font-size="14">NomuPay Gateway</text>
+          <rect x="780" y="40" width="180" height="60" rx="10" fill="#fff" stroke="#1c2431" stroke-width="2"></rect>
+          <text x="870" y="75" text-anchor="middle" font-size="14">Webhook Status</text>
+
+          <rect x="260" y="150" width="200" height="60" rx="10" fill="#fff" stroke="#1c2431" stroke-width="2"></rect>
+          <text x="360" y="185" text-anchor="middle" font-size="14">Purchase (DB)</text>
+          <rect x="540" y="150" width="180" height="60" rx="10" fill="#fff" stroke="#1c2431" stroke-width="2"></rect>
+          <text x="630" y="185" text-anchor="middle" font-size="14">Action Cable</text>
+
+          <line x1="190" y1="70" x2="260" y2="70" stroke="#c9703e" stroke-width="3" marker-end="url(#arrow)"></line>
+          <line x1="460" y1="70" x2="540" y2="70" stroke="#c9703e" stroke-width="3" marker-end="url(#arrow)"></line>
+          <line x1="720" y1="70" x2="780" y2="70" stroke="#c9703e" stroke-width="3" marker-end="url(#arrow)"></line>
+
+          <line x1="360" y1="100" x2="360" y2="150" stroke="#c9703e" stroke-width="3" marker-end="url(#arrow)"></line>
+          <line x1="870" y1="100" x2="870" y2="210" stroke="#c9703e" stroke-width="3" marker-end="url(#arrow)"></line>
+          <line x1="720" y1="180" x2="780" y2="180" stroke="#c9703e" stroke-width="3" marker-end="url(#arrow)"></line>
+          <line x1="540" y1="180" x2="460" y2="180" stroke="#c9703e" stroke-width="3" marker-end="url(#arrow)"></line>
+          <line x1="260" y1="180" x2="190" y2="180" stroke="#c9703e" stroke-width="3" marker-end="url(#arrow)"></line>
+          <text x="90" y="200" font-size="12">Terminal gets updates</text>
+        </svg>
+        <div class="legend">
+          <span>EMV + DUKPT data → API</span>
+          <span>NomuPay → webhook</span>
+          <span>DB updated before push</span>
+        </div>
+      </div>
+
+      <div class="graph-wrap" style="margin-top: 16px;">
+        <div class="graph-title">Security Graph: How Trust Is Built</div>
+        <svg class="graph-svg graph-security" viewBox="0 0 980 220" width="100%" height="220" role="img" aria-label="Security graph">
+          <defs>
+            <marker id="arrow2" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+              <path d="M0,0 L10,3 L0,6 Z" fill="#2b6f8f"></path>
+            </marker>
+          </defs>
+          <rect x="30" y="50" width="180" height="60" rx="10" fill="#fff" stroke="#1c2431" stroke-width="2"></rect>
+          <text x="120" y="85" text-anchor="middle" font-size="14">Terminal Keypair</text>
+          <rect x="260" y="50" width="200" height="60" rx="10" fill="#fff" stroke="#1c2431" stroke-width="2"></rect>
+          <text x="360" y="85" text-anchor="middle" font-size="14">ES256 Activation</text>
+          <rect x="520" y="50" width="200" height="60" rx="10" fill="#fff" stroke="#1c2431" stroke-width="2"></rect>
+          <text x="620" y="85" text-anchor="middle" font-size="14">Device JWT (HS256)</text>
+          <rect x="770" y="50" width="180" height="60" rx="10" fill="#fff" stroke="#1c2431" stroke-width="2"></rect>
+          <text x="860" y="85" text-anchor="middle" font-size="14">POS API Access</text>
+
+          <rect x="520" y="140" width="200" height="60" rx="10" fill="#fff" stroke="#1c2431" stroke-width="2"></rect>
+          <text x="620" y="175" text-anchor="middle" font-size="14">PIN Token (5 min)</text>
+          <rect x="770" y="140" width="180" height="60" rx="10" fill="#fff" stroke="#1c2431" stroke-width="2"></rect>
+          <text x="860" y="175" text-anchor="middle" font-size="14">Protected Features</text>
+
+          <line x1="210" y1="80" x2="260" y2="80" stroke="#2b6f8f" stroke-width="3" marker-end="url(#arrow2)"></line>
+          <line x1="460" y1="80" x2="520" y2="80" stroke="#2b6f8f" stroke-width="3" marker-end="url(#arrow2)"></line>
+          <line x1="720" y1="80" x2="770" y2="80" stroke="#2b6f8f" stroke-width="3" marker-end="url(#arrow2)"></line>
+          <line x1="620" y1="110" x2="620" y2="140" stroke="#2b6f8f" stroke-width="3" marker-end="url(#arrow2)"></line>
+          <line x1="720" y1="170" x2="770" y2="170" stroke="#2b6f8f" stroke-width="3" marker-end="url(#arrow2)"></line>
+        </svg>
+        <div class="legend">
+          <span>Activation proves device identity</span>
+          <span>Device JWT gates all APIs</span>
+          <span>PIN token gates sensitive features</span>
+        </div>
+      </div>
+
+      <div class="graph-wrap" style="margin-top: 16px;">
+        <div class="graph-title">Interactive Term Map (Click a Term)</div>
+        <div class="map" id="term-map">
+          <svg viewBox="0 0 980 360" preserveAspectRatio="none" aria-hidden="true">
+            <line class="link" data-from="Device JWT" data-to="ES256" x1="160" y1="90" x2="310" y2="40"></line>
+            <line class="link" data-from="Device JWT" data-to="HS256" x1="160" y1="90" x2="320" y2="140"></line>
+            <line class="link" data-from="Device JWT" data-to="POS API" x1="160" y1="90" x2="320" y2="240"></line>
+
+            <line class="link" data-from="DUKPT" data-to="BDK" x1="500" y1="70" x2="670" y2="40"></line>
+            <line class="link" data-from="DUKPT" data-to="IPEK" x1="500" y1="70" x2="680" y2="90"></line>
+            <line class="link" data-from="DUKPT" data-to="KSN" x1="500" y1="70" x2="670" y2="140"></line>
+
+            <line class="link" data-from="EMV" data-to="TLV" x1="500" y1="250" x2="670" y2="220"></line>
+            <line class="link" data-from="EMV" data-to="CVM" x1="500" y1="250" x2="670" y2="270"></line>
+            <line class="link" data-from="EMV" data-to="AID" x1="500" y1="250" x2="670" y2="320"></line>
+
+            <line class="link" data-from="Webhook" data-to="JWS" x1="160" y1="260" x2="320" y2="320"></line>
+            <line class="link" data-from="Webhook" data-to="Action Cable" x1="160" y1="260" x2="320" y2="280"></line>
+            <line class="link" data-from="Webhook" data-to="Purchase" x1="160" y1="260" x2="320" y2="200"></line>
+
+            <line class="link" data-from="STAN" data-to="RRN" x1="500" y1="170" x2="670" y2="180"></line>
+            <line class="link" data-from="STAN" data-to="Purchase" x1="500" y1="170" x2="320" y2="200"></line>
+            <line class="link" data-from="STAN" data-to="nomupay_psp_ref" x1="500" y1="170" x2="670" y2="120"></line>
+          </svg>
+
+          <button class="node" data-term="Device JWT" style="left: 80px; top: 70px;">Device JWT</button>
+          <button class="node" data-term="ES256" style="left: 300px; top: 20px;">ES256</button>
+          <button class="node" data-term="HS256" style="left: 300px; top: 120px;">HS256</button>
+          <button class="node" data-term="POS API" style="left: 300px; top: 220px;">POS API</button>
+
+          <button class="node" data-term="DUKPT" style="left: 440px; top: 50px;">DUKPT</button>
+          <button class="node" data-term="BDK" style="left: 670px; top: 20px;">BDK</button>
+          <button class="node" data-term="IPEK" style="left: 670px; top: 70px;">IPEK</button>
+          <button class="node" data-term="KSN" style="left: 670px; top: 120px;">KSN</button>
+
+          <button class="node" data-term="STAN" style="left: 440px; top: 150px;">STAN</button>
+          <button class="node" data-term="RRN" style="left: 670px; top: 170px;">RRN</button>
+          <button class="node" data-term="nomupay_psp_ref" style="left: 670px; top: 100px;">nomupay_psp_ref</button>
+
+          <button class="node" data-term="EMV" style="left: 440px; top: 230px;">EMV</button>
+          <button class="node" data-term="TLV" style="left: 670px; top: 210px;">TLV</button>
+          <button class="node" data-term="CVM" style="left: 670px; top: 260px;">CVM</button>
+          <button class="node" data-term="AID" style="left: 670px; top: 310px;">AID</button>
+
+          <button class="node" data-term="Webhook" style="left: 80px; top: 240px;">Webhook</button>
+          <button class="node" data-term="Purchase" style="left: 300px; top: 190px;">Purchase</button>
+          <button class="node" data-term="Action Cable" style="left: 300px; top: 270px;">Action Cable</button>
+          <button class="node" data-term="JWS" style="left: 300px; top: 310px;">JWS</button>
+        </div>
+        <div class="map-info" id="map-info">Click a term to highlight its relationships.</div>
+      </div>
+    </section>
+
+    <section id="wiki">
+      <h2 class="section-title">Mini Wiki: Core Terms in Context</h2>
+      <p class="section-note">Short, story-based explanations that connect terms to the real POS workflow.</p>
+      <div class="guide">Narrator: Each entry answers three questions: what it is, where it fits, why it matters.</div>
+      <div class="grid-2">
+        <div class="card wiki-entry" data-terms="Device JWT,ES256,JWK,HS256">
+          <h3>Device JWT</h3>
+          <p><strong>What it is:</strong> A long-lived token that proves a specific terminal is trusted.</p>
+          <p><strong>Where it fits:</strong> Required on every /api/v1/pos/* call.</p>
+          <p><strong>Why it matters:</strong> Without it, anyone could fake a terminal and send payments.</p>
+          <p class="meta">Related: ES256, JWK, HS256</p>
+        </div>
+        <div class="card wiki-entry" data-terms="DUKPT,BDK,IPEK,KSN">
+          <h3>DUKPT</h3>
+          <p><strong>What it is:</strong> A key system that creates a fresh encryption key for every transaction.</p>
+          <p><strong>Where it fits:</strong> The terminal encrypts PAN/track/PIN before sending to Hero Plus.</p>
+          <p><strong>Why it matters:</strong> A stolen key cannot decrypt old transactions.</p>
+          <p class="meta">Related: BDK, IPEK, KSN</p>
+        </div>
+        <div class="card wiki-entry" data-terms="EMV,TLV,AID,TVR,TSI,CVM">
+          <h3>EMV + TLV</h3>
+          <p><strong>What it is:</strong> EMV is the chip standard. TLV is the format used to encode EMV data.</p>
+          <p><strong>Where it fits:</strong> Every chip transaction builds TLV payloads.</p>
+          <p><strong>Why it matters:</strong> Card schemes require these tags for compliance.</p>
+          <p class="meta">Related: AID, TVR, TSI, CVM</p>
+        </div>
+        <div class="card wiki-entry" data-terms="STAN,RRN,nomupay_psp_ref,Purchase">
+          <h3>STAN + RRN</h3>
+          <p><strong>What it is:</strong> Trace numbers used for reconciliation and disputes.</p>
+          <p><strong>Where it fits:</strong> Returned in the payment response and stored in Purchase metadata.</p>
+          <p><strong>Why it matters:</strong> Merchants and support need them to find transactions quickly.</p>
+          <p class="meta">Related: nomupay_psp_ref, Purchase</p>
+        </div>
+        <div class="card wiki-entry" data-terms="Webhook,Webhooks,JWS,Action Cable">
+          <h3>Webhooks (JWS)</h3>
+          <p><strong>What it is:</strong> Signed callbacks from NomuPay to confirm status.</p>
+          <p><strong>Where it fits:</strong> /nomupay/webhooks updates the transaction state.</p>
+          <p><strong>Why it matters:</strong> Real-time updates reduce uncertainty at the terminal.</p>
+          <p class="meta">Related: JWS, Action Cable</p>
+        </div>
+        <div class="card wiki-entry" data-terms="RKI,Sunmi Cloud,KCV">
+          <h3>RKI</h3>
+          <p><strong>What it is:</strong> Remote Key Injection via Sunmi Cloud.</p>
+          <p><strong>Where it fits:</strong> Setup step before a terminal can accept card payments.</p>
+          <p><strong>Why it matters:</strong> Keys are injected securely without shipping hardware back.</p>
+          <p class="meta">Related: Sunmi Cloud, KCV</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="quiz">
+      <h2 class="section-title">Quick Test (Retrieval Practice)</h2>
+      <p class="section-note">Try to answer before opening. This is the fastest way to learn.</p>
+      <div class="grid-2">
+        <details class="details card">
+          <summary>Which ID is 6 digits per terminal per day?</summary>
+          <p>STAN. It resets daily per terminal and is stored in Purchase metadata.</p>
+        </details>
+        <details class="details card">
+          <summary>What proves the terminal is real at activation?</summary>
+          <p>ES256 signature verified using the terminal’s JWK public key.</p>
+        </details>
+        <details class="details card">
+          <summary>What token is required on every POS API call?</summary>
+          <p>Device JWT.</p>
+        </details>
+        <details class="details card">
+          <summary>What term describes encrypted card data format?</summary>
+          <p>EMV data encoded as TLV.</p>
+        </details>
+        <details class="details card">
+          <summary>How do we update status in real time?</summary>
+          <p>NomuPay webhook updates Purchase, then Action Cable pushes to terminal.</p>
+        </details>
+        <details class="details card">
+          <summary>What happens after 5 wrong PIN attempts?</summary>
+          <p>The PIN is locked for 15 minutes.</p>
+        </details>
+      </div>
+    </section>
+
+    <section id="acronyms">
+      <h2 class="section-title">Acronyms A–Z (Proper Introductions)</h2>
+      <p class="section-note">Each acronym is expanded in plain language, with a short explanation.</p>
+      <div class="guide">Tip: hover any acronym anywhere on the page for a quick definition.</div>
+      <div class="glossary">
+        <div class="term"><h4>POS</h4><p>Point of Sale. The place where payments happen in person.</p><div class="tags"><span class="tag">Basics</span></div></div>
+        <div class="term"><h4>API</h4><p>Application Programming Interface. A set of endpoints to send and receive data.</p><div class="tags"><span class="tag">Basics</span></div></div>
+        <div class="term"><h4>SDK</h4><p>Software Development Kit. Tools provided by Sunmi to access hardware features.</p><div class="tags"><span class="tag">Sunmi</span></div></div>
+        <div class="term"><h4>EMV</h4><p>Europay, Mastercard, Visa. Global standard for chip card payments.</p><div class="tags"><span class="tag">Payments</span></div></div>
+        <div class="term"><h4>TLV</h4><p>Tag-Length-Value. Standard format to encode EMV data fields.</p><div class="tags"><span class="tag">Payments</span></div></div>
+        <div class="term"><h4>AID</h4><p>Application Identifier. Identifies a card application on the chip.</p><div class="tags"><span class="tag">EMV</span></div></div>
+        <div class="term"><h4>TVR</h4><p>Terminal Verification Results. EMV audit tag from the terminal.</p><div class="tags"><span class="tag">EMV</span></div></div>
+        <div class="term"><h4>TSI</h4><p>Transaction Status Information. EMV audit tag for transaction state.</p><div class="tags"><span class="tag">EMV</span></div></div>
+        <div class="term"><h4>CVM</h4><p>Cardholder Verification Method. PIN, signature, or no verification.</p><div class="tags"><span class="tag">EMV</span></div></div>
+        <div class="term"><h4>CDCVM</h4><p>Consumer Device CVM. Phone verifies user for Apple/Google Pay.</p><div class="tags"><span class="tag">Contactless</span></div></div>
+        <div class="term"><h4>PAN</h4><p>Primary Account Number. The card number (sensitive).</p><div class="tags"><span class="tag">Sensitive</span></div></div>
+        <div class="term"><h4>PIN</h4><p>Personal Identification Number. Cardholder secret code.</p><div class="tags"><span class="tag">Security</span></div></div>
+        <div class="term"><h4>PIN block</h4><p>Encrypted PIN data sent to the gateway.</p><div class="tags"><span class="tag">Security</span></div></div>
+        <div class="term"><h4>STAN</h4><p>System Trace Audit Number. 6-digit trace per terminal per day.</p><div class="tags"><span class="tag">Payments</span></div></div>
+        <div class="term"><h4>RRN</h4><p>Retrieval Reference Number. Acquirer reference for reconciliation.</p><div class="tags"><span class="tag">Payments</span></div></div>
+        <div class="term"><h4>TID</h4><p>Terminal ID. NomuPay terminal identifier (14 digits).</p><div class="tags"><span class="tag">Payments</span></div></div>
+        <div class="term"><h4>APM</h4><p>Alternative Payment Method. Wallets or QR payments.</p><div class="tags"><span class="tag">Wallets</span></div></div>
+        <div class="term"><h4>NFC</h4><p>Near Field Communication. Contactless tap interface.</p><div class="tags"><span class="tag">Contactless</span></div></div>
+        <div class="term"><h4>QR</h4><p>Quick Response. Two-dimensional code for wallet payments.</p><div class="tags"><span class="tag">Wallets</span></div></div>
+        <div class="term"><h4>DUKPT</h4><p>Derived Unique Key Per Transaction. New key for every payment.</p><div class="tags"><span class="tag">Keys</span></div></div>
+        <div class="term"><h4>BDK</h4><p>Base Derivation Key. Root key for DUKPT.</p><div class="tags"><span class="tag">Keys</span></div></div>
+        <div class="term"><h4>IPEK</h4><p>Initial PIN Encryption Key. Per-terminal seed key.</p><div class="tags"><span class="tag">Keys</span></div></div>
+        <div class="term"><h4>KSN</h4><p>Key Serial Number. Tracks DUKPT key derivation state.</p><div class="tags"><span class="tag">Keys</span></div></div>
+        <div class="term"><h4>KCV</h4><p>Key Check Value. Verifies a key was injected correctly.</p><div class="tags"><span class="tag">Keys</span></div></div>
+        <div class="term"><h4>RKI</h4><p>Remote Key Injection. Securely injects payment keys to terminals.</p><div class="tags"><span class="tag">Sunmi</span></div></div>
+        <div class="term"><h4>MDM</h4><p>Mobile Device Management. Remote control and status tools.</p><div class="tags"><span class="tag">Sunmi</span></div></div>
+        <div class="term"><h4>JWT</h4><p>JSON Web Token. Auth token used for device access.</p><div class="tags"><span class="tag">Auth</span></div></div>
+        <div class="term"><h4>JWS</h4><p>JSON Web Signature. Signed webhook payload verification.</p><div class="tags"><span class="tag">Auth</span></div></div>
+        <div class="term"><h4>JWK</h4><p>JSON Web Key. Public key format for ES256 verification.</p><div class="tags"><span class="tag">Auth</span></div></div>
+        <div class="term"><h4>ES256</h4><p>ECDSA with SHA-256. Used for terminal activation signatures.</p><div class="tags"><span class="tag">Auth</span></div></div>
+        <div class="term"><h4>HS256</h4><p>HMAC with SHA-256. Used to sign Device JWTs.</p><div class="tags"><span class="tag">Auth</span></div></div>
+        <div class="term"><h4>HMAC</h4><p>Hash-based Message Authentication Code. Integrity signature.</p><div class="tags"><span class="tag">Auth</span></div></div>
+        <div class="term"><h4>PCI DSS</h4><p>Payment Card Industry Data Security Standard. Compliance rules.</p><div class="tags"><span class="tag">Compliance</span></div></div>
+        <div class="term"><h4>P2PE</h4><p>Point-to-Point Encryption. Encrypts card data end-to-end.</p><div class="tags"><span class="tag">Compliance</span></div></div>
+        <div class="term"><h4>CDE</h4><p>Cardholder Data Environment. Secure network segment.</p><div class="tags"><span class="tag">Compliance</span></div></div>
+        <div class="term"><h4>HSM</h4><p>Hardware Security Module. Protects cryptographic keys.</p><div class="tags"><span class="tag">Security</span></div></div>
+        <div class="term"><h4>TLS</h4><p>Transport Layer Security. Encrypts data in transit.</p><div class="tags"><span class="tag">Security</span></div></div>
+        <div class="term"><h4>AES</h4><p>Advanced Encryption Standard. Common symmetric cipher.</p><div class="tags"><span class="tag">Security</span></div></div>
+        <div class="term"><h4>RSA</h4><p>Rivest-Shamir-Adleman. Asymmetric encryption for key exchange.</p><div class="tags"><span class="tag">Security</span></div></div>
+      </div>
+    </section>
+
+    <section id="ids">
+      <h2 class="section-title">Core IDs and References</h2>
+      <p class="section-note">These appear in logs, webhooks, and reconciliation.</p>
+      <div class="glossary">
+        <div class="term">
+          <h4>terminal_id</h4>
+          <p>Sunmi device ID. Uniquely identifies the physical terminal.</p>
+          <p class="example">Example: P3-ABC123 (from Sunmi SDK)</p>
+          <div class="tags"><span class="tag">Setup</span><span class="tag">Payments</span></div>
+        </div>
+        <div class="term">
+          <h4>TID</h4>
+          <p>NomuPay Terminal ID (14 digits). Required by the gateway.</p>
+          <p class="example">Example: 12345678901234</p>
+          <div class="tags"><span class="tag">Payments</span></div>
+        </div>
+        <div class="term">
+          <h4>STAN</h4>
+          <p>System Trace Audit Number. 6 digits per terminal per day.</p>
+          <p class="example">Example: 000214</p>
+          <div class="tags"><span class="tag">Payments</span><span class="tag">Reconciliation</span></div>
+        </div>
+        <div class="term">
+          <h4>RRN</h4>
+          <p>Retrieval Reference Number. Acquirer reference for disputes.</p>
+          <p class="example">Example: 123456789012</p>
+          <div class="tags"><span class="tag">Payments</span></div>
+        </div>
+        <div class="term">
+          <h4>nomupay_psp_ref</h4>
+          <p>NomuPay transaction reference. Used for webhook idempotency.</p>
+          <p class="example">Example: pym-xxxxxxxxxxxxxxxxxxxx</p>
+          <div class="tags"><span class="tag">Webhooks</span></div>
+        </div>
+        <div class="term">
+          <h4>store_id</h4>
+          <p>Hero Plus store identifier. Scopes access and reporting.</p>
+          <p class="example">Example: store_12345</p>
+          <div class="tags"><span class="tag">All flows</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="security">
+      <h2 class="section-title">Security and Tokens</h2>
+      <p class="section-note">Two layers: device identity, then PIN for sensitive actions.</p>
+      <div class="glossary">
+        <div class="term">
+          <h4>Device JWT</h4>
+          <p>90-day token for terminal authentication on all POS APIs.</p>
+          <div class="tags"><span class="tag">Auth</span></div>
+        </div>
+        <div class="term">
+          <h4>PIN token</h4>
+          <p>Short-lived token (5 min) for protected features.</p>
+          <div class="tags"><span class="tag">Auth</span><span class="tag">Security</span></div>
+        </div>
+        <div class="term">
+          <h4>ES256</h4>
+          <p>ECDSA signature for terminal activation (P-256).</p>
+          <div class="tags"><span class="tag">Setup</span></div>
+        </div>
+        <div class="term">
+          <h4>HS256</h4>
+          <p>HMAC signing algorithm for Device JWTs.</p>
+          <div class="tags"><span class="tag">Auth</span></div>
+        </div>
+        <div class="term">
+          <h4>JWS</h4>
+          <p>JSON Web Signature. Used to verify NomuPay webhooks.</p>
+          <div class="tags"><span class="tag">Webhooks</span></div>
+        </div>
+        <div class="term">
+          <h4>JWK</h4>
+          <p>JSON Web Key. Public key format for ES256 verification.</p>
+          <div class="tags"><span class="tag">Setup</span></div>
+        </div>
+        <div class="term">
+          <h4>HMAC-SHA256</h4>
+          <p>Sunmi API signature method using app credentials.</p>
+          <div class="tags"><span class="tag">Sunmi</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="keys">
+      <h2 class="section-title">Keys and Encryption</h2>
+      <p class="section-note">Key terms that protect card data and satisfy PCI requirements.</p>
+      <div class="glossary">
+        <div class="term"><h4>DUKPT</h4><p>Derived Unique Key Per Transaction. New key for every payment.</p><div class="tags"><span class="tag">Payments</span></div></div>
+        <div class="term"><h4>BDK</h4><p>Base Derivation Key. Root key for DUKPT.</p><div class="tags"><span class="tag">Setup</span></div></div>
+        <div class="term"><h4>IPEK</h4><p>Initial PIN Encryption Key. Unique per terminal.</p><div class="tags"><span class="tag">Setup</span></div></div>
+        <div class="term"><h4>KSN</h4><p>Key Serial Number. Tracks key derivation state.</p><div class="tags"><span class="tag">Setup</span><span class="tag">Payments</span></div></div>
+        <div class="term"><h4>KCV</h4><p>Key Check Value. Verifies key correctness.</p><div class="tags"><span class="tag">Setup</span></div></div>
+        <div class="term"><h4>P2PE</h4><p>Point-to-Point Encryption. Protects card data end-to-end.</p><div class="tags"><span class="tag">Compliance</span></div></div>
+        <div class="term"><h4>PCI DSS D-SP</h4><p>PCI standard for service providers handling card data.</p><div class="tags"><span class="tag">Compliance</span></div></div>
+        <div class="term"><h4>CDE</h4><p>Cardholder Data Environment. Network segment for card data.</p><div class="tags"><span class="tag">Compliance</span></div></div>
+        <div class="term"><h4>HSM</h4><p>Hardware Security Module. Protects sensitive keys.</p><div class="tags"><span class="tag">Security</span></div></div>
+        <div class="term"><h4>TLS 1.2+</h4><p>Secure transport encryption for API calls.</p><div class="tags"><span class="tag">Security</span></div></div>
+        <div class="term"><h4>AES-256-GCM</h4><p>Preferred cipher suite for PCI-compliant TLS.</p><div class="tags"><span class="tag">Security</span></div></div>
+        <div class="term"><h4>3DES-ECB</h4><p>Legacy cipher used in Sunmi RKI key wrapping.</p><div class="tags"><span class="tag">Sunmi</span></div></div>
+        <div class="term"><h4>RSA (PKCS1)</h4><p>Asymmetric encryption used in key exchange.</p><div class="tags"><span class="tag">Sunmi</span></div></div>
+      </div>
+    </section>
+
+    <section id="emv">
+      <h2 class="section-title">EMV and Card Data</h2>
+      <p class="section-note">EMV data is structured, sensitive, and must stay encrypted.</p>
+      <div class="glossary">
+        <div class="term"><h4>EMV</h4><p>Chip card standard for secure card-present payments.</p><div class="tags"><span class="tag">Payments</span></div></div>
+        <div class="term"><h4>TLV</h4><p>Tag-Length-Value format for EMV data fields.</p><div class="tags"><span class="tag">Payments</span></div></div>
+        <div class="term"><h4>AID</h4><p>Application Identifier. Identifies card application.</p><div class="tags"><span class="tag">Receipts</span></div></div>
+        <div class="term"><h4>TVR</h4><p>Terminal Verification Results. EMV audit tag.</p><div class="tags"><span class="tag">Receipts</span></div></div>
+        <div class="term"><h4>TSI</h4><p>Transaction Status Information. EMV audit tag.</p><div class="tags"><span class="tag">Receipts</span></div></div>
+        <div class="term"><h4>CVM</h4><p>Cardholder Verification Method (PIN, signature, no CVM).</p><div class="tags"><span class="tag">Payments</span></div></div>
+        <div class="term"><h4>CDCVM</h4><p>Consumer Device CVM. Phone verifies user (Apple/Google Pay).</p><div class="tags"><span class="tag">Contactless</span></div></div>
+        <div class="term"><h4>PAN</h4><p>Primary Account Number. Sensitive card number.</p><div class="tags"><span class="tag">Sensitive</span></div></div>
+        <div class="term"><h4>Track data</h4><p>Magstripe data. Sensitive, must remain encrypted.</p><div class="tags"><span class="tag">Sensitive</span></div></div>
+        <div class="term"><h4>PIN block</h4><p>Encrypted PIN payload sent to the gateway.</p><div class="tags"><span class="tag">Sensitive</span></div></div>
+        <div class="term"><h4>Entry mode</h4><p>How card data was captured (chip, magstripe, contactless, keyin).</p><div class="tags"><span class="tag">Payments</span></div></div>
+        <div class="term"><h4>Cardholder presence</h4><p>present, not_present, or recurring. Impacts risk rules.</p><div class="tags"><span class="tag">Payments</span></div></div>
+      </div>
+    </section>
+
+    <section id="ops">
+      <h2 class="section-title">Payment Operations</h2>
+      <p class="section-note">Common actions you see in POS and when they are used.</p>
+      <div class="glossary">
+        <div class="term"><h4>Pre-auth</h4><p>Hold funds before final amount is known.</p><div class="tags"><span class="tag">Hotels</span></div></div>
+        <div class="term"><h4>Capture</h4><p>Finalize a pre-auth to take the money.</p><div class="tags"><span class="tag">Payments</span></div></div>
+        <div class="term"><h4>Reverse</h4><p>Cancel an uncaptured payment.</p><div class="tags"><span class="tag">Payments</span></div></div>
+        <div class="term"><h4>Refund</h4><p>Return money after capture.</p><div class="tags"><span class="tag">Payments</span></div></div>
+        <div class="term"><h4>Increment</h4><p>Increase pre-auth amount for extra charges.</p><div class="tags"><span class="tag">Hotels</span></div></div>
+        <div class="term"><h4>APM</h4><p>Alternative Payment Method (wallets, QR).</p><div class="tags"><span class="tag">Wallets</span></div></div>
+        <div class="term"><h4>QR code</h4><p>Wallet payments displayed on the terminal screen.</p><div class="tags"><span class="tag">Wallets</span></div></div>
+        <div class="term"><h4>NFC</h4><p>Contactless interface for tap payments.</p><div class="tags"><span class="tag">Contactless</span></div></div>
+      </div>
+    </section>
+
+    <section id="platforms">
+      <h2 class="section-title">Platform-Specific Terms</h2>
+      <p class="section-note">Terms tied to Sunmi and NomuPay.</p>
+      <div class="glossary">
+        <div class="term"><h4>Sunmi SDK</h4><p>Android SDK for device ID and hardware integration.</p><div class="tags"><span class="tag">Sunmi</span></div></div>
+        <div class="term"><h4>Sunmi Cloud</h4><p>Device registry + KSN metadata source.</p><div class="tags"><span class="tag">Sunmi</span></div></div>
+        <div class="term"><h4>Sunmi RKI</h4><p>Remote Key Injection service for payment keys.</p><div class="tags"><span class="tag">Sunmi</span></div></div>
+        <div class="term"><h4>Sunmi MDM OpenAPI</h4><p>Online status, remote control, location.</p><div class="tags"><span class="tag">Sunmi</span></div></div>
+        <div class="term"><h4>Sunmi App ID / App Key</h4><p>Credentials to sign Sunmi API requests.</p><div class="tags"><span class="tag">Sunmi</span></div></div>
+        <div class="term"><h4>NomuPay POS API</h4><p>Card-present payment processing endpoint.</p><div class="tags"><span class="tag">NomuPay</span></div></div>
+        <div class="term"><h4>NomuPay Online API</h4><p>Online payment API used for non-POS flows.</p><div class="tags"><span class="tag">NomuPay</span></div></div>
+        <div class="term"><h4>NomuPay webhook</h4><p>Async status updates to /nomupay/webhooks.</p><div class="tags"><span class="tag">NomuPay</span></div></div>
+        <div class="term"><h4>X-Signature</h4><p>JWS header used to verify webhooks.</p><div class="tags"><span class="tag">NomuPay</span></div></div>
+      </div>
+    </section>
+
+    <section id="airwallex">
+      <h2 class="section-title">Airwallex (Payouts, Not POS)</h2>
+      <p class="section-note">Airwallex appears in payout/transfer flows, not in card-present POS payments. Keep the paths separate in your mental model.</p>
+      <div class="guide">Memory hook: NomuPay = card-present payments. Airwallex = payouts to beneficiaries.</div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>How It Fits Our System</h3>
+          <ul>
+            <li>Payouts can be routed to Airwallex for HKD transfers.</li>
+            <li>Airwallex auth uses a cached token from a login call.</li>
+            <li>Beneficiaries are created before payments are created.</li>
+          </ul>
+          <p class="meta">Code touchpoints: `app/helpers/airwallex_helper.rb`, `app/models/payout.rb`.</p>
+        </div>
+        <div class="card">
+          <h3>Airwallex Payout Flow</h3>
+          <div class="flow">
+            <div class="step">Login → token cached</div>
+            <div class="arrow">↓</div>
+            <div class="step">Create beneficiary</div>
+            <div class="arrow">↓</div>
+            <div class="step">Create payment</div>
+            <div class="arrow">↓</div>
+            <div class="step">Payout status updated in Hero Plus</div>
+          </div>
+        </div>
+      </div>
+      <div class="callouts" style="margin-top: 12px;">
+        <div class="callout"><strong>POS flow unchanged</strong> → still uses Sunmi + Hero Plus + NomuPay.</div>
+        <div class="callout"><strong>Payout flow separate</strong> → uses Airwallex API calls via token + beneficiary.</div>
+      </div>
+    </section>
+
+    <section id="internal">
+      <h2 class="section-title">Hero Plus Internal Terms</h2>
+      <p class="section-note">These are our system objects and routes.</p>
+      <div class="glossary">
+        <div class="term"><h4>PosTerminal</h4><p>Model representing a physical terminal.</p><div class="tags"><span class="tag">Setup</span></div></div>
+        <div class="term"><h4>StorePin</h4><p>Model for store-level PIN protection.</p><div class="tags"><span class="tag">Security</span></div></div>
+        <div class="term"><h4>Purchase</h4><p>Transaction record reused for POS payments.</p><div class="tags"><span class="tag">Payments</span></div></div>
+        <div class="term"><h4>PaymentMethod (terminal)</h4><p>Payment method type used for POS card data.</p><div class="tags"><span class="tag">Payments</span></div></div>
+        <div class="term"><h4>/api/v1/pos/*</h4><p>Hero Plus POS API namespace.</p><div class="tags"><span class="tag">API</span></div></div>
+        <div class="term"><h4>/nomupay/webhooks</h4><p>Webhook endpoint for POS + online notifications.</p><div class="tags"><span class="tag">Webhooks</span></div></div>
+        <div class="term"><h4>pin_required_features</h4><p>List of features that require PIN tokens.</p><div class="tags"><span class="tag">Security</span></div></div>
+        <div class="term"><h4>Action Cable</h4><p>Real-time push updates to terminals.</p><div class="tags"><span class="tag">Realtime</span></div></div>
+        <div class="term"><h4>ResolveUncertainPosTransactionJob</h4><p>Background job for timeout resolution.</p><div class="tags"><span class="tag">Reliability</span></div></div>
+      </div>
+    </section>
+
+    <section id="sources">
+      <h2 class="section-title">Sources (External References)</h2>
+      <p class="section-note">Each term card links to at least one official or widely trusted source. This section lists them all for quick reference.</p>
+      <div class="graph-wrap" id="sources-list"></div>
+    </section>
+
+  <div class="footer">
+      Built for Hero Plus POS onboarding. If you want this packaged with images or exported to PDF again, say the word.
+    </div>
+  </div>
+
+  <div id="tooltip" class="tooltip" role="tooltip"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>
+    if (window.mermaid) {
+      mermaid.initialize({
+        startOnLoad: true,
+        theme: 'dark',
+        themeVariables: {
+          fontFamily: 'Space Mono, monospace',
+          primaryColor: '#141421',
+          primaryBorderColor: '#00f5ff',
+          primaryTextColor: '#e8f1ff',
+          lineColor: '#8cff00',
+          secondaryColor: '#0f0f17',
+          tertiaryColor: '#101624'
+        }
+      });
+    }
+  </script>
+
+  <script>
+    const termDefs = [
+      { term: "POS", tip: "Point of Sale. In-person payment environment." },
+      { term: "API", tip: "Application Programming Interface. Request/response endpoints." },
+      { term: "SDK", tip: "Software Development Kit. Tools to access device features." },
+      { term: "EMV", tip: "Europay, Mastercard, Visa. Chip card standard." },
+      { term: "TLV", tip: "Tag-Length-Value. Standard EMV data encoding." },
+      { term: "AID", tip: "Application Identifier. Identifies card application." },
+      { term: "TVR", tip: "Terminal Verification Results. EMV audit tag." },
+      { term: "TSI", tip: "Transaction Status Information. EMV audit tag." },
+      { term: "CVM", tip: "Cardholder Verification Method (PIN, signature, no CVM)." },
+      { term: "CDCVM", tip: "Consumer Device CVM. Phone verifies user for tap." },
+      { term: "PAN", tip: "Primary Account Number. Sensitive card number." },
+      { term: "PIN", tip: "Personal Identification Number. Cardholder secret code." },
+      { term: "PIN block", tip: "Encrypted PIN payload sent to gateway." },
+      { term: "STAN", tip: "System Trace Audit Number. 6 digits per terminal/day." },
+      { term: "RRN", tip: "Retrieval Reference Number. Acquirer reference." },
+      { term: "TID", tip: "Terminal ID. Gateway terminal identifier." },
+      { term: "APM", tip: "Alternative Payment Method. Wallets or QR payments." },
+      { term: "NFC", tip: "Near Field Communication. Contactless tap interface." },
+      { term: "QR", tip: "Quick Response code used for wallet payments." },
+      { term: "DUKPT", tip: "Derived Unique Key Per Transaction. New key each payment." },
+      { term: "BDK", tip: "Base Derivation Key. Root key for DUKPT." },
+      { term: "IPEK", tip: "Initial PIN Encryption Key. Per-terminal seed key." },
+      { term: "KSN", tip: "Key Serial Number. Tracks DUKPT key derivation." },
+      { term: "KCV", tip: "Key Check Value. Verifies injected key correctness." },
+      { term: "RKI", tip: "Remote Key Injection. Injects payment keys to terminals." },
+      { term: "MDM", tip: "Mobile Device Management. Remote device operations." },
+      { term: "JWT", tip: "JSON Web Token. Auth token for devices." },
+      { term: "JWS", tip: "JSON Web Signature. Verifies webhook authenticity." },
+      { term: "JWK", tip: "JSON Web Key. Public key format for ES256." },
+      { term: "ES256", tip: "ECDSA with SHA-256. Activation signature algorithm." },
+      { term: "HS256", tip: "HMAC with SHA-256. Device JWT signing algorithm." },
+      { term: "HMAC", tip: "Hash-based Message Authentication Code." },
+      { term: "PCI DSS", tip: "Payment Card Industry Data Security Standard." },
+      { term: "P2PE", tip: "Point-to-Point Encryption. End-to-end card encryption." },
+      { term: "CDE", tip: "Cardholder Data Environment. Secure network segment." },
+      { term: "HSM", tip: "Hardware Security Module. Protects cryptographic keys." },
+      { term: "TLS", tip: "Transport Layer Security. Encrypts data in transit." },
+      { term: "AES-256-GCM", tip: "AES cipher mode used in secure TLS." },
+      { term: "AES", tip: "Advanced Encryption Standard. Symmetric cipher." },
+      { term: "RSA", tip: "Rivest-Shamir-Adleman. Asymmetric encryption." },
+      { term: "3DES-ECB", tip: "Legacy 3DES cipher mode for key wrapping." },
+      { term: "Device JWT", tip: "Long-lived token used by the terminal to access POS APIs." },
+      { term: "Device JWTs", tip: "Long-lived tokens used by terminals to access POS APIs." },
+      { term: "PIN token", tip: "Short-lived token (5 min) required for protected features." },
+      { term: "PIN tokens", tip: "Short-lived tokens (5 min) required for protected features." },
+      { term: "Action Cable", tip: "Real-time push channel used to notify terminals." },
+      { term: "Webhook", tip: "Gateway callback that updates transaction status." },
+      { term: "Webhooks", tip: "Gateway callbacks that update transaction status." },
+      { term: "NomuPay", tip: "Gateway processing card-present transactions." },
+      { term: "Sunmi", tip: "Terminal hardware and device services." },
+      { term: "Purchase", tip: "Hero Plus transaction record stored in the database." },
+      { term: "POS API", tip: "Hero Plus POS endpoints under /api/v1/pos." },
+      { term: "POS APIs", tip: "Hero Plus POS endpoints under /api/v1/pos." },
+      { term: "pos_terminal_id", tip: "Foreign key linking Purchase to a terminal." },
+      { term: "nomupay_psp_ref", tip: "NomuPay transaction reference stored in Purchase." },
+      { term: "store_id", tip: "Hero Plus store identifier used for scoping." },
+      { term: "terminal_id", tip: "Sunmi device identifier stored in PosTerminal." },
+      { term: "HMAC-SHA256", tip: "HMAC using SHA-256." },
+      { term: "PCI DSS D-SP", tip: "PCI DSS requirements for service providers." },
+      { term: "TLS 1.2+", tip: "Minimum TLS version for secure transport." },
+      { term: "AES-256-GCM", tip: "AES cipher mode used in secure TLS." },
+      { term: "RSA (PKCS1)", tip: "RSA encryption per PKCS #1." },
+      { term: "Track data", tip: "Magstripe track data (sensitive)." },
+      { term: "Entry mode", tip: "How card data was captured (chip, swipe, tap, keyin)." },
+      { term: "Cardholder presence", tip: "Whether the cardholder was present for the transaction." },
+      { term: "Pre-auth", tip: "Authorization hold before capture." },
+      { term: "Capture", tip: "Finalizes a pre-auth and takes funds." },
+      { term: "Reverse", tip: "Voids an uncaptured authorization." },
+      { term: "Refund", tip: "Returns captured funds to the cardholder." },
+      { term: "Increment", tip: "Increases a pre-auth amount." },
+      { term: "Sunmi SDK", tip: "Sunmi SDK for device and hardware access." },
+      { term: "Sunmi Cloud", tip: "Sunmi device registry + metadata." },
+      { term: "Sunmi RKI", tip: "Sunmi Remote Key Injection service." },
+      { term: "Sunmi MDM OpenAPI", tip: "Sunmi device management API." },
+      { term: "Sunmi App ID / App Key", tip: "Sunmi API credentials." },
+      { term: "NomuPay POS API", tip: "NomuPay card-present endpoint." },
+      { term: "NomuPay Online API", tip: "NomuPay online payments endpoint." },
+      { term: "NomuPay webhook", tip: "NomuPay async status callback." },
+      { term: "X-Signature", tip: "Header for webhook signature verification." },
+      { term: "PosTerminal", tip: "Hero Plus model for a physical POS terminal." },
+      { term: "StorePin", tip: "Store-level PIN protection settings." },
+      { term: "PaymentMethod", tip: "Payment method record for a purchase." },
+      { term: "/api/v1/pos/*", tip: "Hero Plus POS API namespace." },
+      { term: "/nomupay/webhooks", tip: "NomuPay webhook endpoint." },
+      { term: "pin_required_features", tip: "List of features protected by PIN tokens." },
+      { term: "ResolveUncertainPosTransactionJob", tip: "Job to resolve timeouts or unknown outcomes." },
+      { term: "Airwallex", tip: "Payout provider used for transfers." },
+      { term: "Payout", tip: "Transfer of funds to a beneficiary." },
+      { term: "Beneficiary", tip: "Recipient of a payout transfer." }
+    ];
+
+    const sourceLibrary = {
+      RFC7519: { label: "RFC 7519 (JWT)", url: "https://www.rfc-editor.org/rfc/rfc7519.html" },
+      RFC7515: { label: "RFC 7515 (JWS)", url: "https://www.rfc-editor.org/rfc/rfc7515.html" },
+      RFC7517: { label: "RFC 7517 (JWK)", url: "https://www.rfc-editor.org/rfc/rfc7517.html" },
+      RFC7518: { label: "RFC 7518 (JWA)", url: "https://www.rfc-editor.org/rfc/rfc7518.html" },
+      RFC2104: { label: "RFC 2104 (HMAC)", url: "https://www.rfc-editor.org/rfc/rfc2104.html" },
+      RFC5246: { label: "RFC 5246 (TLS 1.2)", url: "https://www.rfc-editor.org/rfc/rfc5246.html" },
+      RFC8017: { label: "RFC 8017 (PKCS #1)", url: "https://www.rfc-editor.org/rfc/rfc8017.html" },
+      EMVCO: { label: "EMVCo Specifications", url: "https://www.emvco.com/specifications/" },
+      PCI_DSS: { label: "PCI DSS Standard", url: "https://www.pcisecuritystandards.org/standards/pci-dss/" },
+      PCI_P2PE: { label: "PCI P2PE Standard", url: "https://www.pcisecuritystandards.org/standards/p2pe/" },
+      NIST_AES: { label: "NIST FIPS 197 (AES)", url: "https://csrc.nist.gov/pubs/fips/197/final" },
+      NIST_GCM: { label: "NIST SP 800-38D (GCM)", url: "https://csrc.nist.gov/pubs/sp/800/38/d/final" },
+      NIST_3DES: { label: "NIST SP 800-67 (3DES)", url: "https://csrc.nist.gov/pubs/sp/800/67/r2/final" },
+      ISO_8583: { label: "ISO 8583 Overview", url: "https://www.iso.org/standard/7612.html" },
+      ISO_8583_WIKI: { label: "ISO 8583 (Wikipedia)", url: "https://en.wikipedia.org/wiki/ISO_8583" },
+      ISO_9564: { label: "ISO 9564 (PIN)", url: "https://www.iso.org/standard/47946.html" },
+      ISO_18004: { label: "ISO/IEC 18004 (QR Code)", url: "https://www.iso.org/standard/62021.html" },
+      ANSI_X924: { label: "ANSI X9.24 (DUKPT)", url: "https://webstore.ansi.org/standards/ascx9/ansix92432017" },
+      NFC_FORUM: { label: "NFC Forum Digital Protocol", url: "https://nfc-forum.org/product/nfc-forum-digital-protocol-specification/" },
+      POS_WIKI: { label: "Point of Sale (Wikipedia)", url: "https://en.wikipedia.org/wiki/Point_of_sale" },
+      SDK_WIKI: { label: "Software Development Kit (Wikipedia)", url: "https://en.wikipedia.org/wiki/Software_development_kit" },
+      MDM_WIKI: { label: "Mobile Device Management (Wikipedia)", url: "https://en.wikipedia.org/wiki/Mobile_device_management" },
+      HSM_WIKI: { label: "Hardware Security Module (Wikipedia)", url: "https://en.wikipedia.org/wiki/Hardware_security_module" },
+      MDN_API: { label: "API Overview (MDN)", url: "https://developer.mozilla.org/en-US/docs/Learn/JavaScript/Client-side_web_APIs/Introduction" },
+      WORLD_PAY_APM: { label: "Alternative Payment Methods (Worldpay)", url: "https://developer.worldpay.com/docs/apis/alternative-payment-methods" },
+      STRIPE_HOLD: { label: "Authorization Holds (Stripe)", url: "https://docs.stripe.com/payments/place-a-hold" },
+      STRIPE_CAPTURE: { label: "Capture Later (Stripe)", url: "https://docs.stripe.com/payments/capture-later" },
+      STRIPE_INCREMENT: { label: "Incremental Auth (Stripe)", url: "https://docs.stripe.com/payments/incremental-authorization" },
+      STRIPE_CANCEL: { label: "Cancel PaymentIntent (Stripe)", url: "https://docs.stripe.com/payments/paymentintents/lifecycle" },
+      STRIPE_REFUND: { label: "Refunds (Stripe)", url: "https://docs.stripe.com/payments/payment-links/post-payment" },
+      RRN_WIKI: { label: "Retrieval Reference Number (Wikipedia)", url: "https://en.wikipedia.org/wiki/Retrieval_reference_number" },
+      SUNMI_DEV: { label: "Sunmi Developer Docs", url: "https://developer.sunmi.com/docs" },
+      NOMUPAY_DOCS: { label: "NomuPay In-Store Integration", url: "https://docs.nomupay.com/docs/intg-in-store-pos" },
+      AIRWALLEX_DOCS: { label: "Airwallex API Docs", url: "https://www.airwallex.com/docs/api" },
+      RAILS_ACTION_CABLE: { label: "Rails Action Cable Guide", url: "https://guides.rubyonrails.org/action_cable_overview.html" }
+    };
+
+    const termDetails = {
+      "POS": {
+        example: "A cashier uses a POS terminal to accept a chip card payment.",
+        history: "Started as cash registers and evolved into networked hardware + software systems.",
+        why: "Everything on this page happens in the POS (card-present) context.",
+        sources: ["POS_WIKI"]
+      },
+      "API": {
+        example: "POST /api/v1/pos/payments sends a payment request.",
+        history: "APIs define machine-to-machine contracts for exchanging data.",
+        why: "POS devices talk to Hero Plus through POS APIs.",
+        sources: ["MDN_API"]
+      },
+      "SDK": {
+        example: "Sunmi SDK returns device_id and hardware capabilities.",
+        history: "SDKs bundle libraries, docs, and tooling for a platform.",
+        why: "Hero Plus depends on the Sunmi SDK for device identity and hardware access.",
+        sources: ["SDK_WIKI", "SUNMI_DEV"]
+      },
+      "EMV": {
+        example: "Chip read returns EMV tags for the transaction.",
+        history: "EMV is the global chip-card standard maintained by EMVCo.",
+        why: "Card-present compliance requires EMV data.",
+        sources: ["EMVCO"]
+      },
+      "TLV": {
+        example: "Tag 9F26 length 08 value ABCD... (EMV TLV).",
+        history: "EMV data is encoded as Tag-Length-Value triplets.",
+        why: "Hero Plus forwards TLV data to the gateway.",
+        sources: ["EMVCO"]
+      },
+      "AID": {
+        example: "A0000000031010 (Visa credit application).",
+        history: "AIDs identify which card application is selected.",
+        why: "AIDs appear in EMV payloads and receipts.",
+        sources: ["EMVCO"]
+      },
+      "TVR": {
+        example: "TVR 95 0500008000.",
+        history: "Terminal Verification Results is an EMV audit tag.",
+        why: "Records which risk checks ran on the terminal.",
+        sources: ["EMVCO"]
+      },
+      "TSI": {
+        example: "TSI 9B 6800.",
+        history: "Transaction Status Information is an EMV audit tag.",
+        why: "Shows which EMV steps were completed.",
+        sources: ["EMVCO"]
+      },
+      "CVM": {
+        example: "PIN or signature chosen from CVM list.",
+        history: "CVM defines how the cardholder is verified.",
+        why: "CVM affects liability and approval rules.",
+        sources: ["EMVCO"]
+      },
+      "CDCVM": {
+        example: "Phone biometric verifies user for tap-to-pay.",
+        history: "CDCVM is device-based verification in contactless EMV.",
+        why: "Reduces terminal PIN entry for wallets.",
+        sources: ["EMVCO"]
+      },
+      "PAN": {
+        example: "411111******1111 (masked PAN).",
+        history: "PAN is the primary account number used in ISO 8583/EMV.",
+        why: "PAN is sensitive and must stay encrypted.",
+        sources: ["ISO_8583_WIKI"]
+      },
+      "PIN": {
+        example: "4-digit PIN entered on the terminal keypad.",
+        history: "PIN handling is governed by ISO 9564.",
+        why: "PINs are highly sensitive and always encrypted.",
+        sources: ["ISO_9564"]
+      },
+      "PIN block": {
+        example: "Encrypted PIN block (ISO 9564 format).",
+        history: "PIN blocks standardize secure PIN transport.",
+        why: "Gateways expect PIN blocks, never raw PINs.",
+        sources: ["ISO_9564"]
+      },
+      "STAN": {
+        example: "000214.",
+        history: "STAN is ISO 8583 data element 11 for tracing.",
+        why: "Used for reconciliation and support lookup.",
+        sources: ["ISO_8583_WIKI"]
+      },
+      "RRN": {
+        example: "123456789012.",
+        history: "RRN is ISO 8583 data element 37 for retrieval.",
+        why: "Required to locate transactions at the acquirer.",
+        sources: ["RRN_WIKI", "ISO_8583_WIKI"]
+      },
+      "TID": {
+        example: "12345678901234.",
+        history: "Terminal IDs are standard identifiers in ISO 8583 flows.",
+        why: "NomuPay requires it for routing and reporting.",
+        sources: ["ISO_8583_WIKI"]
+      },
+      "DUKPT": {
+        example: "Each payment uses a new derived key.",
+        history: "ANSI X9.24 defines DUKPT key management.",
+        why: "Prevents key reuse and replay attacks.",
+        sources: ["ANSI_X924"]
+      },
+      "BDK": {
+        example: "BDK stored in HSM to derive IPEKs.",
+        history: "Root derivation key in DUKPT systems.",
+        why: "Compromise of BDK compromises all derived keys.",
+        sources: ["ANSI_X924", "HSM_WIKI"]
+      },
+      "IPEK": {
+        example: "IPEK injected to each terminal during RKI.",
+        history: "Initial key derived from BDK for a terminal.",
+        why: "Seed for per-transaction keys.",
+        sources: ["ANSI_X924"]
+      },
+      "KSN": {
+        example: "FFFF9876543210E00001.",
+        history: "Key Serial Number tracks DUKPT derivation state.",
+        why: "Gateway uses KSN to derive the correct key.",
+        sources: ["ANSI_X924"]
+      },
+      "KCV": {
+        example: "KCV 6A9C3F.",
+        history: "Key Check Values verify injected keys.",
+        why: "Ensures terminals share the correct keys.",
+        sources: ["ANSI_X924"]
+      },
+      "RKI": {
+        example: "Remote key injection before first payment.",
+        history: "RKI allows secure key loading without shipping hardware.",
+        why: "Keys must be injected before card data can be decrypted.",
+        sources: ["SUNMI_DEV"]
+      },
+      "HMAC-SHA256": {
+        example: "HMAC-SHA256 signature over request body.",
+        history: "HMAC is defined in RFC 2104.",
+        why: "Used for request signing and token integrity.",
+        sources: ["RFC2104"]
+      },
+      "Device JWT": {
+        example: "device_token returned from /api/v1/pos/terminals/activate.",
+        history: "JWTs are standardized in RFC 7519.",
+        why: "Required on all POS API requests.",
+        sources: ["RFC7519"],
+        code: "app/controllers/api/v1/pos/terminals_controller.rb"
+      },
+      "PIN token": {
+        example: "X-PIN-Token: [short-lived-jwt].",
+        history: "Short-lived JWT minted after PIN verification.",
+        why: "Unlocks protected features like settlements or payouts.",
+        sources: ["RFC7519"],
+        code: "app/controllers/api/v1/pos/auth_controller.rb"
+      },
+      "JWT": {
+        example: "Authorization: Bearer eyJ...",
+        history: "JWTs are standardized in RFC 7519.",
+        why: "Used for device auth and PIN tokens.",
+        sources: ["RFC7519"]
+      },
+      "JWS": {
+        example: "Webhook payload verified with JWS signature.",
+        history: "JWS is defined in RFC 7515.",
+        why: "Ensures webhook integrity and authenticity.",
+        sources: ["RFC7515"]
+      },
+      "JWK": {
+        example: "{kty: EC, crv: P-256, x: ..., y: ...}",
+        history: "JWK format is defined in RFC 7517.",
+        why: "Used to verify ES256 activation signatures.",
+        sources: ["RFC7517"]
+      },
+      "ES256": {
+        example: "alg: ES256 in activation signature.",
+        history: "Defined in RFC 7518 (JWA).",
+        why: "Proves device identity during activation.",
+        sources: ["RFC7518"]
+      },
+      "HS256": {
+        example: "alg: HS256 for device JWT signing.",
+        history: "Defined in RFC 7518 (JWA).",
+        why: "Signs device and PIN tokens in Hero Plus.",
+        sources: ["RFC7518"]
+      },
+      "HMAC-SHA256": {
+        example: "HMAC-SHA256 over request payload.",
+        history: "HMAC is defined in RFC 2104.",
+        why: "Used by Sunmi APIs and JWT signing.",
+        sources: ["RFC2104"]
+      },
+      "TLS": {
+        example: "HTTPS requests secured with TLS 1.2+.",
+        history: "TLS 1.2 standardized in RFC 5246.",
+        why: "Encrypts data in transit.",
+        sources: ["RFC5246"]
+      },
+      "AES": {
+        example: "AES-256 used within TLS cipher suites.",
+        history: "AES standardized in FIPS 197.",
+        why: "Strong symmetric encryption for payment data.",
+        sources: ["NIST_AES"]
+      },
+      "AES-256-GCM": {
+        example: "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384.",
+        history: "GCM mode standardized in NIST SP 800-38D.",
+        why: "Provides authenticated encryption in TLS.",
+        sources: ["NIST_GCM"]
+      },
+      "3DES-ECB": {
+        example: "Legacy key wrapping with 3DES.",
+        history: "3DES guidance in NIST SP 800-67.",
+        why: "Used in legacy key injection flows.",
+        sources: ["NIST_3DES"]
+      },
+      "RSA": {
+        example: "RSA key exchange in legacy TLS setups.",
+        history: "PKCS #1 standardized in RFC 8017.",
+        why: "Asymmetric crypto for key exchange or signatures.",
+        sources: ["RFC8017"]
+      },
+      "PCI DSS": {
+        example: "PCI DSS requirement to protect stored card data.",
+        history: "PCI DSS is maintained by PCI SSC.",
+        why: "Compliance baseline for card data handling.",
+        sources: ["PCI_DSS"]
+      },
+      "P2PE": {
+        example: "Card data encrypted from terminal to secure environment.",
+        history: "P2PE standard published by PCI SSC.",
+        why: "Reduces PCI scope and protects card data end-to-end.",
+        sources: ["PCI_P2PE"]
+      },
+      "CDE": {
+        example: "Dedicated network segment for payment systems.",
+        history: "Term defined within PCI DSS scope guidance.",
+        why: "Defines what infrastructure must meet PCI controls.",
+        sources: ["PCI_DSS"]
+      },
+      "HSM": {
+        example: "BDK stored inside an HSM.",
+        history: "HSMs are secure hardware for key storage.",
+        why: "Prevents key extraction or tampering.",
+        sources: ["HSM_WIKI"]
+      },
+      "APM": {
+        example: "Wallet or QR payment instead of a card.",
+        history: "APMs are alternative rails such as wallets or bank transfers.",
+        why: "APMs use non-POS gateways in Hero Plus.",
+        sources: ["WORLD_PAY_APM"]
+      },
+      "NFC": {
+        example: "Customer taps phone or card on the terminal.",
+        history: "Defined by NFC Forum specifications.",
+        why: "Enables contactless payments.",
+        sources: ["NFC_FORUM"]
+      },
+      "QR code": {
+        example: "Customer scans a QR code displayed on the screen.",
+        history: "QR codes are standardized in ISO/IEC 18004.",
+        why: "Used for wallet-style APMs.",
+        sources: ["ISO_18004"]
+      },
+      "Pre-auth": {
+        example: "Hotel holds funds before final bill.",
+        history: "Card networks allow authorization holds before capture.",
+        why: "Lets merchants finalize the amount later.",
+        sources: ["STRIPE_HOLD"]
+      },
+      "Capture": {
+        example: "Finalize a pre-auth after checkout.",
+        history: "Capture is the second step after authorization.",
+        why: "Moves funds from hold to settled payment.",
+        sources: ["STRIPE_CAPTURE"]
+      },
+      "Reverse": {
+        example: "Void an uncaptured authorization after mistake.",
+        history: "Reversal cancels a hold before capture.",
+        why: "Avoids keeping funds on hold.",
+        sources: ["STRIPE_CANCEL"]
+      },
+      "Refund": {
+        example: "Return funds after a completed payment.",
+        history: "Refunds reverse captured payments.",
+        why: "Required for returns or disputes.",
+        sources: ["STRIPE_REFUND"]
+      },
+      "Increment": {
+        example: "Increase a pre-auth for hotel extras.",
+        history: "Incremental auth expands an existing hold.",
+        why: "Handles variable final amounts.",
+        sources: ["STRIPE_INCREMENT"]
+      },
+      "Action Cable": {
+        example: "Broadcast to pos_terminal_<id> channel.",
+        history: "Action Cable is Rails’ realtime framework.",
+        why: "Pushes status updates to the terminal.",
+        sources: ["RAILS_ACTION_CABLE"],
+        code: "app/models/nomupay_webhook_payload.rb"
+      },
+      "Webhook": {
+        example: "NomuPay posts to /nomupay/webhooks.",
+        history: "Webhooks are server-to-server callbacks.",
+        why: "Confirm final payment status asynchronously.",
+        sources: ["NOMUPAY_DOCS"]
+      },
+      "Sunmi Cloud": {
+        example: "Device registry + KSN metadata in Sunmi Cloud.",
+        history: "Vendor platform for device provisioning.",
+        why: "We sync devices before activation.",
+        sources: ["SUNMI_DEV"]
+      },
+      "Sunmi SDK": {
+        example: "SDK call returns device_id and hardware info.",
+        history: "Sunmi provides an Android SDK for terminal integration.",
+        why: "Used to identify terminals and access reader/printer.",
+        sources: ["SUNMI_DEV"]
+      },
+      "Sunmi RKI": {
+        example: "Remote key injection before first payment.",
+        history: "RKI allows secure key loading without shipping hardware.",
+        why: "Keys must be injected before card data can be decrypted.",
+        sources: ["SUNMI_DEV"]
+      },
+      "Sunmi MDM OpenAPI": {
+        example: "Remote status check or location lookup.",
+        history: "MDM APIs manage fleets of terminals.",
+        why: "Helps ops monitor and troubleshoot devices.",
+        sources: ["SUNMI_DEV"]
+      },
+      "Sunmi App ID / App Key": {
+        example: "Credentials used to sign Sunmi API calls.",
+        history: "Vendor credentials identify the integrator.",
+        why: "Required for authenticated Sunmi API requests.",
+        sources: ["SUNMI_DEV"]
+      },
+      "NomuPay POS API": {
+        example: "/v1/payments processes card-present payments.",
+        history: "NomuPay provides the acquiring/gateway layer.",
+        why: "POS card payments are routed through NomuPay.",
+        sources: ["NOMUPAY_DOCS"]
+      },
+      "NomuPay Online API": {
+        example: "Used for non-POS card-not-present flows.",
+        history: "NomuPay provides separate online payment endpoints.",
+        why: "POS card-present uses NomuPay POS API instead.",
+        sources: ["NOMUPAY_DOCS"]
+      },
+      "NomuPay webhook": {
+        example: "pos_payment_notification webhook payload.",
+        history: "Gateway sends async status updates.",
+        why: "Triggers Purchase status updates + broadcasts.",
+        sources: ["NOMUPAY_DOCS"],
+        code: "app/models/nomupay_webhook_payload.rb"
+      },
+      "X-Signature": {
+        example: "JWS signature header on webhook requests.",
+        history: "Signature headers are used to verify payload integrity.",
+        why: "Prevents spoofed webhook updates.",
+        sources: ["RFC7515", "NOMUPAY_DOCS"]
+      },
+      "Airwallex": {
+        example: "Payouts for HKD transfers routed via Airwallex API.",
+        history: "Airwallex provides cross-border payout infrastructure.",
+        why: "Used for payout/transfer flows, not POS payments.",
+        sources: ["AIRWALLEX_DOCS"],
+        code: "app/helpers/airwallex_helper.rb"
+      },
+      "Payout": {
+        example: "Transfer to beneficiary via Airwallex create payment.",
+        history: "Payouts move funds from platform to recipient.",
+        why: "Separate from POS payments but part of settlement flow.",
+        sources: ["AIRWALLEX_DOCS"]
+      },
+      "Beneficiary": {
+        example: "Recipient created before payouts.",
+        history: "Beneficiary records store recipient bank details.",
+        why: "Required before payout creation.",
+        sources: ["AIRWALLEX_DOCS"]
+      },
+      "PosTerminal": {
+        example: "PosTerminal.find_by(terminal_id: params[:terminal_id]).",
+        history: "Internal model representing a physical terminal.",
+        why: "Links device identity to store and status.",
+        sources: ["POS_WIKI"],
+        code: "app/models/pos_terminal.rb"
+      },
+      "StorePin": {
+        example: "StorePin::PROTECTED_FEATURES gates sensitive actions.",
+        history: "Internal model for store-level PIN security.",
+        why: "Controls which features require PIN tokens.",
+        sources: ["PCI_DSS"],
+        code: "app/models/store_pin.rb"
+      },
+      "Purchase": {
+        example: "Purchase record stores status + nomupay_psp_ref.",
+        history: "Internal transaction record for payments.",
+        why: "Single source of truth for POS status and reconciliation.",
+        sources: ["ISO_8583"],
+        code: "app/models/purchase.rb"
+      },
+      "/api/v1/pos/*": {
+        example: "/api/v1/pos/payments, /api/v1/pos/terminals/activate.",
+        history: "Namespace for all POS terminal APIs.",
+        why: "Entry point for terminal operations.",
+        sources: ["MDN_API"],
+        code: "app/controllers/api/v1/pos"
+      },
+      "/nomupay/webhooks": {
+        example: "NomuPay posts status updates here.",
+        history: "Webhook endpoint for async updates.",
+        why: "Updates Purchase and triggers Action Cable.",
+        sources: ["NOMUPAY_DOCS"],
+        code: "config/routes.rb"
+      },
+      "pin_required_features": {
+        example: "[\"settlement\", \"payouts\", \"terminal_config\"].",
+        history: "Internal list of features requiring PIN verification.",
+        why: "Prevents sensitive actions without PIN.",
+        sources: ["PCI_DSS"],
+        code: "app/models/store_pin.rb"
+      },
+      "ResolveUncertainPosTransactionJob": {
+        example: "Scheduled when a payment times out (30s).",
+        history: "Background job to reconcile unknown outcomes.",
+        why: "Ensures eventual consistency if gateway response is delayed.",
+        sources: ["NOMUPAY_DOCS"],
+        code: "app/jobs/resolve_uncertain_pos_transaction_job.rb"
+      },
+      "HMAC": {
+        example: "HMAC-SHA256 signature over a message body.",
+        history: "HMAC is defined in RFC 2104.",
+        why: "Used for request signing and token verification.",
+        sources: ["RFC2104"]
+      },
+      "POS API": {
+        example: "POST /api/v1/pos/payments with Device JWT.",
+        history: "POS API namespace for terminal requests.",
+        why: "Primary interface for terminal operations.",
+        sources: ["MDN_API"],
+        code: "app/controllers/api/v1/pos"
+      },
+      "pos_terminal_id": {
+        example: "purchase.pos_terminal_id = 123.",
+        history: "Internal foreign key linking Purchase to PosTerminal.",
+        why: "Associates transactions with the physical device.",
+        sources: ["POS_WIKI"],
+        code: "app/models/purchase.rb"
+      },
+      "nomupay_psp_ref": {
+        example: "nomupay_psp_ref = pym-xxxxxxxxxxxx.",
+        history: "Gateway reference id returned by NomuPay.",
+        why: "Used for webhook idempotency and status lookup.",
+        sources: ["NOMUPAY_DOCS"],
+        code: "app/models/purchase.rb"
+      },
+      "store_id": {
+        example: "store_id = store_12345.",
+        history: "Internal identifier for store scoping.",
+        why: "Used for access control and reporting.",
+        sources: ["POS_WIKI"],
+        code: "app/models/store.rb"
+      },
+      "terminal_id": {
+        example: "terminal_id = P3-ABC123.",
+        history: "Sunmi device identifier stored in PosTerminal.",
+        why: "Ties software identity to physical hardware.",
+        sources: ["SUNMI_DEV"],
+        code: "app/models/pos_terminal.rb"
+      },
+      "PaymentMethod": {
+        example: "PaymentMethod with brand = terminal.",
+        history: "Internal payment method record for purchases.",
+        why: "Tags the payment type for reporting and logic.",
+        sources: ["POS_WIKI"],
+        code: "app/models/payment_method.rb"
+      },
+      "NomuPay Online API": {
+        example: "Used for non-POS card-not-present flows.",
+        history: "NomuPay provides separate online payment endpoints.",
+        why: "POS card-present uses NomuPay POS API instead.",
+        sources: ["NOMUPAY_DOCS"]
+      }
+    };
+
+    const iconSvgs = {
+      shield: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 3l7 4v5c0 5-3.5 7.5-7 9-3.5-1.5-7-4-7-9V7l7-4z"></path></svg>',
+      key: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="7" cy="10" r="3"></circle><path d="M10 10h9l2 2-2 2-2-2"></path></svg>',
+      card: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"></rect><line x1="3" y1="10" x2="21" y2="10"></line></svg>',
+      chip: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="7" y="7" width="10" height="10" rx="2"></rect><line x1="7" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="17" y2="12"></line></svg>',
+      book: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M4 5h7a3 3 0 0 1 3 3v11H7a3 3 0 0 0-3 3z"></path><path d="M20 5h-7a3 3 0 0 0-3 3v11h7a3 3 0 0 1 3 3z"></path></svg>',
+      signal: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M4 12h16"></path><path d="M7 15c1.5-2 4-3 7-3s5.5 1 7 3"></path></svg>',
+      badge: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="8" r="4"></circle><path d="M8 14l-2 6 6-3 6 3-2-6"></path></svg>',
+      cloud: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11-2A4 4 0 0 0 7 18z"></path></svg>',
+      lock: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>'
+    };
+
+    function pickIcon(tags = [], termText = "") {
+      const t = termText.toLowerCase();
+      if (tags.includes("Security") || tags.includes("Auth") || t.includes("jwt") || t.includes("pin")) return "shield";
+      if (tags.includes("Keys") || t.includes("dukpt") || t.includes("bdk") || t.includes("ipek")) return "key";
+      if (tags.includes("Payments") || tags.includes("Wallets") || t.includes("payment")) return "card";
+      if (tags.includes("EMV") || tags.includes("Receipts") || t.includes("emv") || t.includes("tlv")) return "chip";
+      if (tags.includes("Compliance")) return "badge";
+      if (tags.includes("Realtime") || tags.includes("Webhooks")) return "signal";
+      if (tags.includes("Sunmi") || tags.includes("NomuPay")) return "cloud";
+      if (tags.includes("Sensitive")) return "lock";
+      return "book";
+    }
+
+    function addIconsToTerms() {
+      document.querySelectorAll('.term').forEach(term => {
+        if (term.querySelector('.icon')) return;
+        const tags = Array.from(term.querySelectorAll('.tag')).map(t => t.textContent.trim());
+        const termText = (term.querySelector('h4')?.textContent || "").trim();
+        const iconKey = pickIcon(tags, termText);
+        const icon = document.createElement('div');
+        icon.className = 'icon';
+        icon.innerHTML = iconSvgs[iconKey] || iconSvgs.book;
+        const h4 = term.querySelector('h4');
+        if (h4) h4.insertAdjacentElement('beforebegin', icon);
+      });
+    }
+
+    function isBoundaryChar(ch) {
+      return !ch || !(/[A-Za-z0-9_]/.test(ch));
+    }
+
+    function findNextMatch(text, startIndex) {
+      let best = null;
+      for (const def of termDefs) {
+        let idx = text.indexOf(def.term, startIndex);
+        while (idx !== -1) {
+          const before = text[idx - 1];
+          const after = text[idx + def.term.length];
+          if (isBoundaryChar(before) && isBoundaryChar(after)) {
+            if (!best || idx < best.index || (idx === best.index && def.term.length > best.def.term.length)) {
+              best = { index: idx, def };
+            }
+            break;
+          }
+          idx = text.indexOf(def.term, idx + 1);
+        }
+      }
+      return best;
+    }
+
+    function wrapTerms(root) {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          if (!node.nodeValue) return NodeFilter.FILTER_REJECT;
+          if (node.parentNode && node.parentNode.closest('script,style,code,pre,.tt,svg,.node,a')) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+
+      for (const node of nodes) {
+        const text = node.nodeValue;
+        let index = 0;
+        const frag = document.createDocumentFragment();
+        while (index < text.length) {
+          const match = findNextMatch(text, index);
+          if (!match) {
+            frag.appendChild(document.createTextNode(text.slice(index)));
+            break;
+          }
+          if (match.index > index) {
+            frag.appendChild(document.createTextNode(text.slice(index, match.index)));
+          }
+          const span = document.createElement('span');
+          span.className = 'tt';
+          span.textContent = match.def.term;
+          span.setAttribute('data-term', match.def.term);
+          span.setAttribute('role', 'link');
+          span.setAttribute('tabindex', '0');
+          span.setAttribute('data-tip', match.def.tip);
+          frag.appendChild(span);
+          index = match.index + match.def.term.length;
+        }
+        node.parentNode.replaceChild(frag, node);
+      }
+    }
+
+    function addWhereFitsMeta() {
+      document.querySelectorAll('.term').forEach(term => {
+        if (term.querySelector('.meta')) return;
+        const tags = Array.from(term.querySelectorAll('.tag')).map(t => t.textContent.trim());
+        if (!tags.length) return;
+        const meta = document.createElement('p');
+        meta.className = 'meta';
+        meta.textContent = `Where it fits: ${tags.join(', ')}`;
+        const firstP = term.querySelector('p');
+        if (firstP) {
+          firstP.insertAdjacentElement('afterend', meta);
+        } else {
+          term.appendChild(meta);
+        }
+      });
+    }
+
+    function normalizeTermKey(term) {
+      return term.replace(/\s*\(.*\)$/, '').trim();
+    }
+
+    function defaultExample(term, tags) {
+      if (term.startsWith('/')) return `Example: ${term}`;
+      if (tags.includes('Auth')) return `Example: Authorization: Bearer [${slugify(term)}]`;
+      if (tags.includes('Security')) return `Example: ${term} protects sensitive data.`;
+      if (tags.includes('Payments')) return `Example: ${term} appears in a payment request or response.`;
+      if (tags.includes('Wallets')) return `Example: ${term} used in a wallet payment.`;
+      if (tags.includes('Contactless')) return `Example: ${term} used for tap payments.`;
+      if (tags.includes('Compliance')) return `Example: ${term} referenced in compliance checklist.`;
+      if (tags.includes('Sunmi')) return `Example: ${term} configured in Sunmi portal.`;
+      if (tags.includes('NomuPay')) return `Example: ${term} used in NomuPay integration.`;
+      if (tags.includes('API')) return `Example: ${term} endpoint called by terminal.`;
+      return `Example: ${term} appears in POS logs or documentation.`;
+    }
+
+    function defaultHistory(term, tags) {
+      if (tags.includes('Compliance')) return 'History: Defined by PCI standards for card data security.';
+      if (tags.includes('Security') || tags.includes('Auth')) return 'History: Standard security primitive used across payment systems.';
+      if (tags.includes('Payments')) return 'History: Common payments terminology across card networks and gateways.';
+      if (tags.includes('Wallets') || tags.includes('Contactless')) return 'History: Term grew with mobile and contactless adoption.';
+      if (tags.includes('Sunmi')) return 'History: Vendor-specific platform term from Sunmi.';
+      if (tags.includes('NomuPay')) return 'History: NomuPay integration term for gateway operations.';
+      if (tags.includes('Setup')) return 'History: Provisioning terminology for configuring terminals and keys.';
+      if (tags.includes('Realtime')) return 'History: Realtime messaging term from web platforms.';
+      return 'History: Widely used term in payments and POS systems.';
+    }
+
+    function defaultWhy(term, tags, baseDesc) {
+      if (tags.includes('Security') || tags.includes('Auth')) return 'Why it matters: controls access to sensitive actions.';
+      if (tags.includes('Payments')) return 'Why it matters: required for approval, reconciliation, or reporting.';
+      if (tags.includes('Compliance')) return 'Why it matters: required for PCI compliance.';
+      if (tags.includes('Setup')) return 'Why it matters: terminal must be provisioned before accepting payments.';
+      if (tags.includes('Wallets')) return 'Why it matters: enables non-card payment options.';
+      if (tags.includes('Contactless')) return 'Why it matters: enables fast tap payments.';
+      if (tags.includes('Webhooks') || tags.includes('Realtime')) return 'Why it matters: delivers near-real-time status updates.';
+      if (tags.includes('NomuPay')) return 'Why it matters: required by the gateway integration.';
+      if (tags.includes('Sunmi')) return 'Why it matters: required to manage or identify the device.';
+      return baseDesc || 'Why it matters: appears in POS logs, requests, or records.';
+    }
+
+    function defaultSources(term, tags) {
+      if (term.includes('JWT')) return ['RFC7519'];
+      if (term === 'JWS') return ['RFC7515'];
+      if (term === 'JWK') return ['RFC7517'];
+      if (term === 'HS256' || term === 'ES256') return ['RFC7518'];
+      if (term.includes('HMAC')) return ['RFC2104'];
+      if (term.includes('TLS')) return ['RFC5246'];
+      if (term.includes('AES-256-GCM')) return ['NIST_GCM'];
+      if (term.includes('AES')) return ['NIST_AES'];
+      if (term.includes('RSA')) return ['RFC8017'];
+      if (['DUKPT', 'BDK', 'IPEK', 'KSN', 'KCV'].includes(term)) return ['ANSI_X924'];
+      if (['EMV', 'TLV', 'AID', 'TVR', 'TSI', 'CVM', 'CDCVM'].includes(term)) return ['EMVCO'];
+      if (['PAN', 'STAN', 'RRN', 'TID', 'Entry mode', 'Cardholder presence', 'Track data'].includes(term)) return ['ISO_8583_WIKI'];
+      if (term === 'PIN' || term === 'PIN block') return ['ISO_9564'];
+      if (term === 'NFC') return ['NFC_FORUM'];
+      if (term === 'QR' || term === 'QR code') return ['ISO_18004'];
+      if (term === 'APM') return ['WORLD_PAY_APM'];
+      if (term.includes('Sunmi')) return ['SUNMI_DEV'];
+      if (term.includes('NomuPay')) return ['NOMUPAY_DOCS'];
+      if (term === 'Airwallex') return ['AIRWALLEX_DOCS'];
+      if (term === 'Action Cable') return ['RAILS_ACTION_CABLE'];
+      if (term === 'POS') return ['POS_WIKI'];
+      if (term === 'API') return ['MDN_API'];
+      if (term === 'SDK') return ['SDK_WIKI'];
+      if (term === 'MDM') return ['MDM_WIKI'];
+      if (term === 'HSM') return ['HSM_WIKI'];
+      if (term === 'PCI DSS' || term === 'PCI DSS D-SP' || term === 'CDE') return ['PCI_DSS'];
+      if (term === 'P2PE') return ['PCI_P2PE'];
+      if (term === 'Pre-auth') return ['STRIPE_HOLD'];
+      if (term === 'Capture') return ['STRIPE_CAPTURE'];
+      if (term === 'Increment') return ['STRIPE_INCREMENT'];
+      if (term === 'Reverse') return ['STRIPE_CANCEL'];
+      if (term === 'Refund') return ['STRIPE_REFUND'];
+      return ['POS_WIKI'];
+    }
+
+    function renderSources(sourceKeys = []) {
+      const keys = Array.isArray(sourceKeys) ? sourceKeys : [sourceKeys];
+      const links = keys.map(key => {
+        const src = sourceLibrary[key];
+        if (!src) return null;
+        return `<a href=\"${src.url}\" target=\"_blank\" rel=\"noopener\">${src.label}</a>`;
+      }).filter(Boolean);
+      return links.join(' • ');
+    }
+
+    function enhanceTermCards() {
+      document.querySelectorAll('.term').forEach(term => {
+        if (term.querySelector('.term-details')) return;
+        const heading = term.querySelector('h4')?.textContent?.trim();
+        if (!heading) return;
+        const tags = Array.from(term.querySelectorAll('.tag')).map(t => t.textContent.trim());
+        const baseDesc = term.querySelector('p')?.textContent?.trim() || '';
+        const baseKey = normalizeTermKey(heading);
+        const detail = termDetails[heading] || termDetails[baseKey] || {};
+        const example = detail.example || defaultExample(heading, tags);
+        const history = detail.history || defaultHistory(heading, tags);
+        const why = detail.why || defaultWhy(heading, tags, baseDesc);
+        const sources = detail.sources || defaultSources(heading, tags);
+        const code = detail.code;
+
+        const detailsEl = document.createElement('div');
+        detailsEl.className = 'term-details';
+        detailsEl.innerHTML = `
+          <p><strong>Example:</strong> ${example}</p>
+          <p><strong>History:</strong> ${history}</p>
+          <p><strong>Why it matters:</strong> ${why}</p>
+          ${code ? `<p><strong>Code:</strong> <code>${code}</code></p>` : ''}
+          <p><strong>Sources:</strong> ${renderSources(sources)}</p>
+        `;
+        term.appendChild(detailsEl);
+        term.setAttribute('tabindex', '0');
+        term.setAttribute('role', 'button');
+        term.setAttribute('aria-expanded', 'false');
+        term.addEventListener('click', (e) => {
+          if (e.target.closest('a') || e.target.closest('.tt')) return;
+          toggleTerm(term);
+        });
+        term.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleTerm(term);
+          }
+        });
+      });
+    }
+
+    function toggleTerm(term) {
+      const expanded = term.classList.toggle('expanded');
+      term.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    }
+
+    function buildSourcesList() {
+      const container = document.getElementById('sources-list');
+      if (!container) return;
+      const grid = document.createElement('div');
+      grid.className = 'glossary';
+      Object.values(sourceLibrary).forEach(src => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <h3>${src.label}</h3>
+          <p><a href=\"${src.url}\" target=\"_blank\" rel=\"noopener\">Open source</a></p>
+        `;
+        grid.appendChild(card);
+      });
+      container.appendChild(grid);
+    }
+
+    function initTooltip() {
+      const tooltip = document.getElementById('tooltip');
+      if (!tooltip) return;
+      let active = null;
+
+      function positionTooltip(evt) {
+        const padding = 16;
+        let x = evt.clientX + 14;
+        let y = evt.clientY + 18;
+        const rect = tooltip.getBoundingClientRect();
+        if (x + rect.width > window.innerWidth - padding) x = window.innerWidth - rect.width - padding;
+        if (y + rect.height > window.innerHeight - padding) y = window.innerHeight - rect.height - padding;
+        tooltip.style.left = `${Math.max(padding, x)}px`;
+        tooltip.style.top = `${Math.max(padding, y)}px`;
+      }
+
+      function showTooltip(target, evt) {
+        const tip = target.getAttribute('data-tip');
+        if (!tip) return;
+        active = target;
+        tooltip.textContent = tip;
+        tooltip.style.display = 'block';
+        positionTooltip(evt);
+      }
+
+      function hideTooltip() {
+        active = null;
+        tooltip.style.display = 'none';
+      }
+
+      document.addEventListener('mouseover', (e) => {
+        const el = e.target.closest('.tt');
+        if (el) showTooltip(el, e);
+      });
+      document.addEventListener('mousemove', (e) => {
+        if (active) positionTooltip(e);
+      });
+      document.addEventListener('mouseout', (e) => {
+        if (active && !e.relatedTarget?.closest('.tt')) hideTooltip();
+      });
+      document.addEventListener('focusin', (e) => {
+        const el = e.target.closest('.tt');
+        if (el) showTooltip(el, e);
+      });
+      document.addEventListener('focusout', () => {
+        if (active) hideTooltip();
+      });
+    }
+
+    function slugify(text) {
+      return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    }
+
+    function buildTermTargets() {
+      const map = new Map();
+      const wikiEntries = document.querySelectorAll('.wiki-entry');
+      wikiEntries.forEach((entry, idx) => {
+        const terms = (entry.dataset.terms || '').split(',').map(t => t.trim()).filter(Boolean);
+        if (!terms.length) return;
+        const id = `wiki-${slugify(terms[0])}-${idx + 1}`;
+        entry.id = id;
+        terms.forEach(t => {
+          if (!map.has(t)) map.set(t, id);
+        });
+      });
+
+      const termCards = document.querySelectorAll('.term');
+      termCards.forEach((term, idx) => {
+        const heading = term.querySelector('h4')?.textContent?.trim();
+        if (!heading) return;
+        const sectionId = term.closest('section')?.id || 'terms';
+        const id = `${sectionId}-${slugify(heading)}-${idx + 1}`;
+        term.id = id;
+        if (!map.has(heading)) map.set(heading, id);
+      });
+      return map;
+    }
+
+    function jumpToTerm(term, map) {
+      const targetId = map.get(term) || map.get(term.replace(/s$/, ''));
+      if (!targetId) return false;
+      const target = document.getElementById(targetId);
+      if (!target) return false;
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      target.classList.add('jump-highlight');
+      setTimeout(() => target.classList.remove('jump-highlight'), 1200);
+      return true;
+    }
+
+    function linkifyTermClicks(map) {
+      document.addEventListener('click', (e) => {
+        const el = e.target.closest('.tt');
+        if (!el) return;
+        const term = (el.getAttribute('data-term') || el.textContent || '').trim();
+        if (term) {
+          e.preventDefault();
+          jumpToTerm(term, map);
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter') return;
+        const el = e.target.closest('.tt');
+        if (!el) return;
+        const term = (el.getAttribute('data-term') || el.textContent || '').trim();
+        if (term) {
+          e.preventDefault();
+          jumpToTerm(term, map);
+        }
+      });
+    }
+
+    function initTermMap() {
+      const map = document.getElementById('term-map');
+      if (!map) return;
+      const nodes = Array.from(map.querySelectorAll('.node'));
+      const links = Array.from(map.querySelectorAll('.link'));
+      const info = document.getElementById('map-info');
+
+      function clear() {
+        nodes.forEach(n => n.classList.remove('active', 'related'));
+        links.forEach(l => l.classList.remove('active'));
+      }
+
+      function relatedTerms(term) {
+        const related = new Set();
+        links.forEach(l => {
+          const from = l.getAttribute('data-from');
+          const to = l.getAttribute('data-to');
+          if (from === term) related.add(to);
+          if (to === term) related.add(from);
+        });
+        return related;
+      }
+
+      nodes.forEach(node => {
+        node.addEventListener('click', () => {
+          const term = node.getAttribute('data-term');
+          const related = relatedTerms(term);
+          clear();
+          node.classList.add('active');
+          nodes.forEach(n => {
+            if (related.has(n.getAttribute('data-term'))) n.classList.add('related');
+          });
+          links.forEach(l => {
+            const from = l.getAttribute('data-from');
+            const to = l.getAttribute('data-to');
+            if (from === term || to === term) l.classList.add('active');
+          });
+          if (info) {
+            info.textContent = `Related to ${term}: ${Array.from(related).join(', ') || 'none'}.`;
+          }
+        });
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      addIconsToTerms();
+      addWhereFitsMeta();
+      buildSourcesList();
+      enhanceTermCards();
+      wrapTerms(document.querySelector('.wrap'));
+      const termTargets = buildTermTargets();
+      linkifyTermClicks(termTargets);
+      initTooltip();
+      initTermMap();
+    });
+  </script>
+</body>
+</html>
