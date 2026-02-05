@@ -44,7 +44,10 @@
   }
   a { color: var(--accent); text-decoration: none; }
   a:hover { color: #ffffff; }
-  .wrap { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 36px 24px 84px; }
+  .wrap { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 80px 24px 84px; }
+  @media (max-width: 768px) {
+    .wrap { padding: 70px 16px 60px; }
+  }
   .hero {
     background: var(--panel);
     border: 2px solid var(--border);
@@ -73,7 +76,50 @@
     font-size: 11px;
     color: var(--accent-3);
   }
-  nav { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 0; }
+  /* Navbar styles */
+  .navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    background: rgba(10, 10, 15, 0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 2px solid var(--border);
+    padding: 12px 24px;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .navbar-brand {
+    font-family: "Press Start 2P", monospace;
+    font-size: 12px;
+    color: var(--accent);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .navbar-brand:hover { color: #ffffff; }
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    background: none;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    cursor: pointer;
+  }
+  .hamburger span {
+    display: block;
+    width: 22px;
+    height: 2px;
+    background: var(--ink);
+    transition: transform 0.3s, opacity 0.3s;
+  }
+  .hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+  .hamburger.active span:nth-child(2) { opacity: 0; }
+  .hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+  nav { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
   nav a {
     background: #0f0f17;
     border: 2px solid var(--border);
@@ -81,8 +127,35 @@
     border-radius: 6px;
     font-size: 11px;
     box-shadow: var(--shadow);
+    white-space: nowrap;
   }
   nav a:hover { border-color: var(--accent); }
+
+  /* Mobile menu */
+  @media (max-width: 768px) {
+    .navbar { padding: 10px 16px; }
+    .hamburger { display: flex; }
+    nav {
+      position: fixed;
+      top: 58px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(10, 10, 15, 0.98);
+      flex-direction: column;
+      padding: 20px;
+      gap: 12px;
+      overflow-y: auto;
+      transform: translateX(-100%);
+      transition: transform 0.3s ease;
+    }
+    nav.open { transform: translateX(0); }
+    nav a {
+      font-size: 13px;
+      padding: 12px 16px;
+      text-align: center;
+    }
+  }
 
   section { margin-top: 28px; }
   .section-title {
@@ -281,9 +354,77 @@
     .step { font-size: 14px; }
     .lane { grid-template-columns: 1fr; }
   }
+  @media (max-width: 768px) {
+    .title { font-size: 20px; line-height: 1.4; }
+    .subtitle { font-size: 13px; }
+    .intro { font-size: 13px; }
+    .section-title { font-size: 16px; }
+    .hero { padding: 18px; }
+    .card { padding: 12px 14px; }
+    .card h3 { font-size: 14px; }
+    .card p, .card li { font-size: 12px; }
+    .flow { padding: 14px; }
+    .step { padding: 10px 12px; font-size: 13px; }
+    .pill { font-size: 10px; padding: 4px 8px; }
+    .pill-row { gap: 6px; }
+    .glossary { grid-template-columns: 1fr; }
+    .journey-track { grid-template-columns: 1fr; }
+    .milestones { grid-template-columns: 1fr; }
+    .callouts { grid-template-columns: 1fr; }
+    .guide { font-size: 11px; padding: 8px 10px; }
+    .map { height: 300px; }
+    .mermaid { padding: 8px; font-size: 11px; }
+    .graph-wrap { padding: 12px; }
+    .lane-header { padding: 10px; font-size: 11px; }
+    .lane-steps { padding: 10px; }
+    .lane-step { font-size: 10px; padding: 5px 8px; }
+    .wiki-entry h3 { font-size: 15px; }
+    .wiki-entry p { font-size: 12px; }
+  }
+  @media (max-width: 480px) {
+    .title { font-size: 16px; }
+    .section-title { font-size: 14px; }
+    .step { font-size: 12px; }
+    .term h4 { font-size: 13px; }
+    .term p { font-size: 11px; }
+  }
 </style>
 </head>
 <body>
+  <header class="navbar">
+    <a href="#top" class="navbar-brand">POS Terms</a>
+    <button class="hamburger" id="menuToggle" aria-label="Toggle navigation">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <nav id="mainNav">
+      <a href="#players">Players</a>
+      <a href="#flows">Core Flows</a>
+      <a href="#mermaid">Mermaid Map</a>
+      <a href="#journey">Zero to Hero</a>
+      <a href="#story">Story</a>
+      <a href="#timeline">Timeline</a>
+      <a href="#modules">Modules</a>
+      <a href="#why">Why Groups</a>
+      <a href="#edges">Edge Cases</a>
+      <a href="#relations">Relations</a>
+      <a href="#graphs">Graphs</a>
+      <a href="#wiki">Wiki</a>
+      <a href="#airwallex">Airwallex</a>
+      <a href="#quiz">Quick Test</a>
+      <a href="#acronyms">Acronyms A–Z</a>
+      <a href="#ids">IDs</a>
+      <a href="#security">Security</a>
+      <a href="#keys">Keys</a>
+      <a href="#emv">EMV</a>
+      <a href="#ops">Operations</a>
+      <a href="#platforms">Platforms</a>
+      <a href="#internal">Hero Plus</a>
+      <a href="#sources">Sources</a>
+    </nav>
+  </header>
+
   <div class="wrap">
     <div class="hero" id="top">
       <h1 class="title">POS Terms and Flows</h1>
@@ -294,31 +435,6 @@
         <span class="pill">Scope: POS card-present + security + ops</span>
         <span class="pill">Format: flows first, glossary after</span>
       </div>
-      <nav>
-        <a href="#players">Players</a>
-        <a href="#flows">Core Flows</a>
-        <a href="#mermaid">Mermaid Map</a>
-        <a href="#journey">Zero to Hero</a>
-        <a href="#story">Story</a>
-        <a href="#timeline">Timeline</a>
-        <a href="#modules">Modules</a>
-        <a href="#why">Why Groups</a>
-        <a href="#edges">Edge Cases</a>
-        <a href="#relations">Relations</a>
-        <a href="#graphs">Graphs</a>
-        <a href="#wiki">Wiki</a>
-        <a href="#airwallex">Airwallex</a>
-        <a href="#quiz">Quick Test</a>
-        <a href="#acronyms">Acronyms A–Z</a>
-        <a href="#ids">IDs</a>
-        <a href="#security">Security</a>
-        <a href="#keys">Keys</a>
-        <a href="#emv">EMV</a>
-        <a href="#ops">Operations</a>
-        <a href="#platforms">Platforms</a>
-        <a href="#internal">Hero Plus</a>
-        <a href="#sources">Sources</a>
-      </nav>
     </div>
 
     <section id="players">
@@ -1294,6 +1410,33 @@ flowchart LR
         }
       });
     }
+  </script>
+
+  <script>
+    // Mobile menu toggle
+    const menuToggle = document.getElementById('menuToggle');
+    const mainNav = document.getElementById('mainNav');
+
+    menuToggle.addEventListener('click', function() {
+      menuToggle.classList.toggle('active');
+      mainNav.classList.toggle('open');
+    });
+
+    // Close menu when clicking a link
+    mainNav.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', function() {
+        menuToggle.classList.remove('active');
+        mainNav.classList.remove('open');
+      });
+    });
+
+    // Close menu when clicking outside
+    document.addEventListener('click', function(e) {
+      if (!mainNav.contains(e.target) && !menuToggle.contains(e.target)) {
+        menuToggle.classList.remove('active');
+        mainNav.classList.remove('open');
+      }
+    });
   </script>
 
   <script>
