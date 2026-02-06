@@ -9,17 +9,53 @@
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
   :root {
+    /* Dark mode (default) */
     --ink: #e8f1ff;
     --ink-soft: #a3b1c9;
+    --ink-muted: #6a7a94;
     --paper: #0a0a0f;
     --panel: #141421;
     --panel-2: #0f0f17;
+    --panel-3: #1a1a2e;
     --accent: #00f5ff;
     --accent-2: #ff8a00;
     --accent-3: #8cff00;
     --border: #2a2a3a;
+    --border-light: #3a4a5a;
     --shadow: 0 6px 0 #000;
+    --graph-bg: #0a0a0f;
+    --graph-node-bg: #101624;
+    --graph-node-bg-hover: #1a2a3a;
+    --sidebar-btn-bg: #1a1a2e;
+    --sidebar-btn-text: #e8f1ff;
+    --sidebar-btn-border: #3a4a5a;
+    --code-bg: #0a0a0f;
   }
+
+  [data-theme="light"] {
+    /* Solarized Light */
+    --ink: #073642;           /* base02 - primary text */
+    --ink-soft: #586e75;      /* base01 - secondary text */
+    --ink-muted: #93a1a1;     /* base1 - muted text */
+    --paper: #fdf6e3;         /* base3 - main background */
+    --panel: #eee8d5;         /* base2 - panel background */
+    --panel-2: #fdf6e3;       /* base3 - lighter panel */
+    --panel-3: #eee8d5;       /* base2 - accent panel */
+    --accent: #268bd2;        /* blue */
+    --accent-2: #cb4b16;      /* orange */
+    --accent-3: #859900;      /* green */
+    --border: #93a1a1;        /* base1 */
+    --border-light: #839496;  /* base0 */
+    --shadow: 0 4px 0 #d3cbb7;
+    --graph-bg: #fdf6e3;      /* base3 */
+    --graph-node-bg: #eee8d5; /* base2 */
+    --graph-node-bg-hover: #ddd6c3;
+    --sidebar-btn-bg: #eee8d5;
+    --sidebar-btn-text: #073642;
+    --sidebar-btn-border: #93a1a1;
+    --code-bg: #eee8d5;
+  }
+
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
@@ -28,20 +64,335 @@
     color: var(--ink);
     background: var(--paper);
     line-height: 1.6;
+    transition: background 0.3s, color 0.3s;
   }
   body::before {
     content: "";
     position: fixed;
     inset: 0;
     background:
-      linear-gradient(0deg, rgba(255,255,255,0.04) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px),
-      radial-gradient(circle at 20% 20%, rgba(0,245,255,0.08), transparent 35%),
-      radial-gradient(circle at 80% 10%, rgba(140,255,0,0.08), transparent 35%);
+      linear-gradient(0deg, rgba(128,128,128,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(128,128,128,0.04) 1px, transparent 1px),
+      radial-gradient(circle at 20% 20%, rgba(0,136,170,0.06), transparent 35%),
+      radial-gradient(circle at 80% 10%, rgba(74,153,0,0.06), transparent 35%);
     background-size: 28px 28px, 28px 28px, 100% 100%, 100% 100%;
     pointer-events: none;
     z-index: 0;
+    transition: opacity 0.3s;
   }
+  [data-theme="light"] body::before {
+    background:
+      linear-gradient(0deg, rgba(0,0,0,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,0,0,0.03) 1px, transparent 1px),
+      radial-gradient(circle at 20% 20%, rgba(38,139,210,0.05), transparent 35%),
+      radial-gradient(circle at 80% 10%, rgba(133,153,0,0.05), transparent 35%);
+    background-size: 28px 28px, 28px 28px, 100% 100%, 100% 100%;
+  }
+
+  /* Theme toggle button */
+  .theme-toggle {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 10000;
+    background: var(--panel);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: inherit;
+    font-size: 11px;
+    color: var(--ink);
+    box-shadow: var(--shadow);
+    transition: all 0.2s;
+  }
+  .theme-toggle:hover {
+    border-color: var(--accent);
+  }
+  .theme-toggle svg {
+    width: 16px;
+    height: 16px;
+  }
+  .theme-toggle .icon-sun { display: none; }
+  .theme-toggle .icon-moon { display: block; }
+  [data-theme="light"] .theme-toggle .icon-sun { display: block; }
+  [data-theme="light"] .theme-toggle .icon-moon { display: none; }
+
+  /* Light mode overrides */
+  [data-theme="light"] .title {
+    color: #073642;
+    text-shadow: 0 1px 0 #fdf6e3;
+  }
+  [data-theme="light"] a { color: #268bd2; }
+  [data-theme="light"] a:hover { color: #073642; }
+  [data-theme="light"] .pill { color: #859900; }
+  [data-theme="light"] .tag { color: #cb4b16; }
+  [data-theme="light"] .arrow { color: #268bd2; }
+  [data-theme="light"] .step { border-color: #073642; }
+  [data-theme="light"] .guide {
+    background: linear-gradient(90deg, rgba(38,139,210,0.15) 0%, rgba(253,246,227,0.8) 70%);
+    border-color: #93a1a1;
+    border-left-color: #268bd2;
+    color: #586e75;
+  }
+  [data-theme="light"] .callout strong { color: #cb4b16; }
+  [data-theme="light"] .term-details code { color: #b58900; }
+  [data-theme="light"] .term-details a { color: #859900; }
+  [data-theme="light"] .meta { color: #586e75; }
+  [data-theme="light"] .wiki-entry { border-left-color: #268bd2; }
+
+  /* Light mode - Cards, panels, and containers */
+  [data-theme="light"] .card,
+  [data-theme="light"] .flow,
+  [data-theme="light"] .journey,
+  [data-theme="light"] .graph-wrap,
+  [data-theme="light"] .hero {
+    background: #eee8d5;
+    border-color: #93a1a1;
+  }
+
+  [data-theme="light"] .step,
+  [data-theme="light"] .journey-node,
+  [data-theme="light"] .callout,
+  [data-theme="light"] .milestone,
+  [data-theme="light"] .lane-step {
+    background: #fdf6e3;
+    border-color: #93a1a1;
+    color: #073642;
+  }
+
+  [data-theme="light"] .journey-icon {
+    background: #fdf6e3;
+    border-color: #586e75;
+  }
+  [data-theme="light"] .journey-icon svg {
+    stroke: #073642;
+  }
+
+  [data-theme="light"] .journey-node h4,
+  [data-theme="light"] .milestone h4 {
+    color: #cb4b16;
+  }
+
+  [data-theme="light"] .journey-node p {
+    color: #073642;
+  }
+
+  [data-theme="light"] .rail-dot {
+    background: #268bd2;
+  }
+  [data-theme="light"] .rail-line {
+    background: #93a1a1;
+  }
+
+  [data-theme="light"] .badge {
+    background: #fdf6e3;
+    border-color: #93a1a1;
+    color: #cb4b16;
+  }
+
+  [data-theme="light"] .swimlane,
+  [data-theme="light"] .lane {
+    background: #eee8d5;
+    border-color: #93a1a1;
+  }
+  [data-theme="light"] .lane-header {
+    background: #ddd6c3;
+    color: #073642;
+  }
+  [data-theme="light"] .lane-steps {
+    background: #fdf6e3;
+  }
+
+  [data-theme="light"] nav a,
+  [data-theme="light"] .pill {
+    background: #fdf6e3;
+    border-color: #93a1a1;
+  }
+  [data-theme="light"] nav a:hover {
+    border-color: #268bd2;
+    background: #eee8d5;
+  }
+
+  [data-theme="light"] .term {
+    background: #eee8d5;
+    border-color: #93a1a1;
+  }
+  [data-theme="light"] .term:hover {
+    border-color: #268bd2;
+  }
+  [data-theme="light"] .term h4 {
+    color: #073642;
+  }
+  [data-theme="light"] .term p {
+    color: #586e75;
+  }
+  [data-theme="light"] .term-details {
+    background: #fdf6e3;
+    border-color: #93a1a1;
+  }
+
+  [data-theme="light"] .term .icon {
+    background: #fdf6e3;
+    border-color: #93a1a1;
+  }
+  [data-theme="light"] .term .icon svg {
+    stroke: #073642;
+  }
+
+  [data-theme="light"] details.card {
+    background: #eee8d5;
+  }
+  [data-theme="light"] details.card summary {
+    color: #268bd2;
+  }
+  [data-theme="light"] details.card p {
+    color: #073642;
+  }
+
+  [data-theme="light"] .mermaid {
+    background: #fdf6e3;
+    border-color: #93a1a1;
+  }
+
+  [data-theme="light"] .legend span {
+    background: #fdf6e3;
+    border-color: #93a1a1;
+    color: #586e75;
+  }
+
+  /* Light mode - Graph SVG specific */
+  [data-theme="light"] .graph-svg rect {
+    fill: #fdf6e3 !important;
+    stroke: #268bd2 !important;
+  }
+  [data-theme="light"] .graph-svg line {
+    stroke: #859900 !important;
+  }
+  [data-theme="light"] .graph-svg text {
+    fill: #073642;
+  }
+  [data-theme="light"] .graph-system rect { stroke: #cb4b16 !important; }
+  [data-theme="light"] .graph-security rect { stroke: #268bd2 !important; }
+
+  /* Light mode - Graph controls */
+  [data-theme="light"] .graph-controls button {
+    background: #fdf6e3;
+    border-color: #93a1a1;
+    color: #073642;
+  }
+  [data-theme="light"] .graph-controls button:hover {
+    background: #eee8d5;
+    border-color: #268bd2;
+  }
+  [data-theme="light"] .graph-controls button svg {
+    stroke: #268bd2;
+  }
+  [data-theme="light"] .graph-legend-item {
+    color: #586e75;
+  }
+
+  /* Featured Section */
+  .featured-section {
+    margin-top: 24px;
+    background: linear-gradient(135deg, var(--panel) 0%, var(--panel-3) 100%);
+    border: 2px solid var(--accent);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 0 30px rgba(0, 245, 255, 0.15), var(--shadow);
+  }
+  .featured-content {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+  }
+  .featured-text {
+    flex: 1;
+  }
+  .featured-title {
+    font-family: "Press Start 2P", "Space Mono", monospace;
+    font-size: 16px;
+    margin: 0 0 12px;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  .featured-text p {
+    margin: 0 0 16px;
+    font-size: 14px;
+    color: var(--ink-soft);
+    line-height: 1.6;
+  }
+  .featured-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent);
+    color: #000 !important;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 12px;
+    text-transform: uppercase;
+    transition: all 0.2s;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.3);
+  }
+  .featured-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 rgba(0,0,0,0.3);
+    color: #000 !important;
+  }
+  .featured-preview {
+    flex-shrink: 0;
+  }
+  .preview-nodes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-width: 280px;
+  }
+  .preview-nodes span {
+    background: var(--panel-2);
+    border: 2px solid;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 11px;
+    color: var(--ink);
+  }
+  @media (max-width: 768px) {
+    .featured-content {
+      flex-direction: column;
+    }
+    .featured-preview {
+      display: none;
+    }
+    .featured-title {
+      font-size: 14px;
+    }
+  }
+
+  /* Light mode featured */
+  [data-theme="light"] .featured-section {
+    background: linear-gradient(135deg, #eee8d5 0%, #fdf6e3 100%);
+    border-color: #268bd2;
+    box-shadow: 0 0 30px rgba(38, 139, 210, 0.15), var(--shadow);
+  }
+  [data-theme="light"] .featured-title {
+    color: #268bd2;
+  }
+  [data-theme="light"] .featured-btn {
+    background: #268bd2;
+    color: #fff !important;
+  }
+  [data-theme="light"] .featured-btn:hover {
+    color: #fff !important;
+  }
+  [data-theme="light"] .preview-nodes span {
+    background: #fdf6e3;
+  }
+
   a { color: var(--accent); text-decoration: none; }
   a:hover { color: #ffffff; }
   .wrap { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 36px 24px 84px; }
@@ -198,7 +549,8 @@
   .journey-node { border-radius: 8px; padding: 14px; border: 2px solid var(--border); background: #0f0f17; }
   .journey-node h4 { margin: 0 0 6px; font-size: 14px; }
   .journey-node p { margin: 0 0 6px; font-size: 12px; color: var(--ink-soft); }
-  .journey-icon { width: 42px; height: 42px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; border: 2px solid #fff; margin-bottom: 8px; background: #141421; }
+  .journey-icon { width: 42px; height: 42px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--accent); margin-bottom: 8px; background: var(--panel-2); }
+  .journey-icon svg { stroke: var(--ink) !important; }
   .journey-rail { margin-top: 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .rail-dot { width: 14px; height: 14px; border-radius: 4px; background: var(--accent); border: 2px solid #000; }
   .rail-line { height: 4px; flex: 1; background: #263148; border-radius: 6px; }
@@ -218,8 +570,8 @@
   .lane-steps { padding: 12px; display: flex; flex-wrap: wrap; gap: 10px; }
   .lane-step { background: #0f0f17; border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 11px; }
 
-  .term .icon { width: 28px; height: 28px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border); margin-bottom: 6px; background: #0f0f17; }
-  .term .icon svg { width: 18px; height: 18px; stroke: #e8f1ff; }
+  .term .icon { width: 28px; height: 28px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border); margin-bottom: 6px; background: var(--panel-2); }
+  .term .icon svg { width: 18px; height: 18px; stroke: var(--ink); }
 
   .details { margin-top: 6px; }
   .details summary { cursor: pointer; color: var(--accent); font-size: 12px; }
@@ -284,6 +636,17 @@
 </style>
 </head>
 <body>
+  <!-- Theme Toggle Button -->
+  <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+    </svg>
+    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+    </svg>
+    <span id="theme-label">Light</span>
+  </button>
+
   <div class="wrap">
     <div class="hero" id="top">
       <h1 class="title">POS Terms and Flows</h1>
@@ -295,6 +658,7 @@
         <span class="pill">Format: flows first, glossary after</span>
       </div>
       <nav>
+        <a href="#term-map" style="background: var(--accent); color: #000; font-weight: bold;">Term Map</a>
         <a href="#players">Players</a>
         <a href="#flows">Core Flows</a>
         <a href="#mermaid">Mermaid Map</a>
@@ -320,6 +684,27 @@
         <a href="#sources">Sources</a>
       </nav>
     </div>
+
+    <!-- Featured: Interactive Term Map -->
+    <section id="featured-map" class="featured-section">
+      <div class="featured-content">
+        <div class="featured-text">
+          <h2 class="featured-title">Explore the Interactive Term Map</h2>
+          <p>Visualize how all POS terms connect. Click nodes to see relationships, drag to rearrange, and use fullscreen for the best experience.</p>
+          <a href="#term-map" class="featured-btn">Open Term Map</a>
+        </div>
+        <div class="featured-preview">
+          <div class="preview-nodes">
+            <span style="border-color: #00f5ff;">Device JWT</span>
+            <span style="border-color: #8cff00;">DUKPT</span>
+            <span style="border-color: #ff5577;">EMV</span>
+            <span style="border-color: #ff8a00;">Purchase</span>
+            <span style="border-color: #ffdd44;">NomuPay</span>
+            <span style="border-color: #aa77ff;">PCI DSS</span>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <section id="players">
       <h2 class="section-title">Meet the Players</h2>
@@ -879,57 +1264,1117 @@ flowchart LR
         </div>
       </div>
 
-      <div class="graph-wrap" style="margin-top: 16px;">
-        <div class="graph-title">Interactive Term Map (Click a Term)</div>
-        <div class="map" id="term-map">
-          <svg viewBox="0 0 980 360" preserveAspectRatio="none" aria-hidden="true">
-            <line class="link" data-from="Device JWT" data-to="ES256" x1="160" y1="90" x2="310" y2="40"></line>
-            <line class="link" data-from="Device JWT" data-to="HS256" x1="160" y1="90" x2="320" y2="140"></line>
-            <line class="link" data-from="Device JWT" data-to="POS API" x1="160" y1="90" x2="320" y2="240"></line>
+      <style>
+        .graph-fullscreen-wrapper {
+          position: relative;
+        }
+        .graph-fullscreen-wrapper.is-fullscreen {
+          position: fixed;
+          inset: 0;
+          z-index: 9999;
+          background: var(--paper);
+          padding: 0;
+          display: flex;
+          flex-direction: column;
+        }
+        .graph-fullscreen-wrapper.is-fullscreen .graph-wrap {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          margin: 0;
+          border-radius: 0;
+          border: none;
+        }
+        .graph-fullscreen-wrapper.is-fullscreen .graph-main-area {
+          flex: 1;
+        }
+        .graph-main-area {
+          display: flex;
+          gap: 0;
+          min-height: 520px;
+          background: var(--graph-bg);
+          border-radius: 8px;
+          overflow: hidden;
+        }
+        .graph-fullscreen-wrapper.is-fullscreen .graph-main-area {
+          border-radius: 0;
+          min-height: 0;
+        }
+        #d3-graph-container {
+          flex: 1;
+          min-width: 0;
+          height: 100%;
+          background: var(--graph-bg);
+        }
+        .graph-sidebar {
+          width: 320px;
+          background: var(--panel-2);
+          border-left: 1px solid var(--border);
+          display: flex;
+          flex-direction: column;
+          overflow: hidden;
+        }
+        .graph-sidebar-header {
+          padding: 14px 16px;
+          border-bottom: 1px solid var(--border);
+          background: var(--panel);
+        }
+        .graph-sidebar-header h3 {
+          margin: 0;
+          font-size: 14px;
+          color: #fff;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+        .graph-sidebar-header .category-badge {
+          font-size: 10px;
+          padding: 2px 8px;
+          border-radius: 4px;
+          text-transform: uppercase;
+          font-weight: normal;
+        }
+        .graph-sidebar-content {
+          flex: 1;
+          overflow-y: auto;
+          padding: 16px;
+        }
+        .graph-sidebar-empty {
+          color: var(--ink-soft);
+          font-size: 13px;
+          text-align: center;
+          padding: 40px 20px;
+        }
+        .graph-sidebar-empty svg {
+          width: 48px;
+          height: 48px;
+          stroke: var(--ink-soft);
+          margin-bottom: 12px;
+          opacity: 0.5;
+        }
+        .sidebar-section {
+          margin-bottom: 16px;
+        }
+        .sidebar-section h4 {
+          font-size: 11px;
+          text-transform: uppercase;
+          color: var(--ink-soft);
+          margin: 0 0 8px;
+          letter-spacing: 0.5px;
+        }
+        .sidebar-section p {
+          margin: 0;
+          font-size: 13px;
+          line-height: 1.5;
+          color: var(--ink);
+        }
+        .sidebar-section .example-code {
+          font-family: monospace;
+          font-size: 11px;
+          background: var(--code-bg);
+          padding: 8px;
+          border-radius: 4px;
+          word-break: break-all;
+          border: 1px solid var(--border);
+        }
+        .sidebar-connections {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+        }
+        .sidebar-connection {
+          background: var(--sidebar-btn-bg);
+          border: 2px solid var(--sidebar-btn-border);
+          padding: 6px 12px;
+          border-radius: 6px;
+          font-size: 12px;
+          font-weight: 500;
+          cursor: pointer;
+          transition: all 0.15s;
+          color: var(--sidebar-btn-text);
+          font-family: inherit;
+        }
+        .sidebar-connection:hover {
+          border-color: var(--accent);
+          background: var(--graph-node-bg-hover);
+          transform: translateY(-1px);
+        }
+        .graph-controls {
+          display: flex;
+          gap: 8px;
+          padding: 10px 14px;
+          flex-wrap: wrap;
+          align-items: center;
+          background: var(--panel-2);
+          border-bottom: 1px solid var(--border);
+        }
+        .graph-controls button {
+          background: var(--panel);
+          border: 1px solid var(--border);
+          color: var(--ink);
+          padding: 6px 12px;
+          border-radius: 6px;
+          font-size: 11px;
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          font-family: inherit;
+          transition: all 0.15s;
+        }
+        .graph-controls button:hover {
+          border-color: var(--accent);
+          background: var(--graph-node-bg-hover);
+        }
+        .graph-controls button svg {
+          width: 14px;
+          height: 14px;
+        }
+        .graph-legend {
+          display: flex;
+          gap: 10px;
+          flex-wrap: wrap;
+          margin-left: auto;
+        }
+        .graph-legend-item {
+          display: flex;
+          align-items: center;
+          gap: 4px;
+          font-size: 10px;
+          color: var(--ink-soft);
+        }
+        .graph-legend-dot {
+          width: 10px;
+          height: 10px;
+          border-radius: 3px;
+        }
+        .graph-hint {
+          font-size: 11px;
+          color: var(--ink-soft);
+          padding: 8px 14px;
+          background: var(--graph-bg);
+          border-top: 1px solid var(--border);
+        }
+        .graph-fullscreen-wrapper.is-fullscreen .graph-hint {
+          display: none;
+        }
 
-            <line class="link" data-from="DUKPT" data-to="BDK" x1="500" y1="70" x2="670" y2="40"></line>
-            <line class="link" data-from="DUKPT" data-to="IPEK" x1="500" y1="70" x2="680" y2="90"></line>
-            <line class="link" data-from="DUKPT" data-to="KSN" x1="500" y1="70" x2="670" y2="140"></line>
+        /* Mobile styles */
+        @media (max-width: 768px) {
+          .graph-main-area {
+            flex-direction: column;
+            min-height: 400px;
+          }
+          .graph-sidebar {
+            width: 100%;
+            border-left: none;
+            border-top: 1px solid var(--border);
+            max-height: 200px;
+          }
+          .graph-fullscreen-wrapper.is-fullscreen .graph-main-area {
+            flex-direction: column;
+          }
+          .graph-fullscreen-wrapper.is-fullscreen .graph-sidebar {
+            max-height: 40vh;
+          }
+          .graph-fullscreen-wrapper.is-fullscreen #d3-graph-container {
+            flex: 1;
+          }
+          .graph-legend {
+            display: none;
+          }
+          .graph-controls {
+            padding: 8px 10px;
+          }
+          .graph-controls button {
+            padding: 6px 10px;
+            font-size: 10px;
+          }
+        }
+      </style>
 
-            <line class="link" data-from="EMV" data-to="TLV" x1="500" y1="250" x2="670" y2="220"></line>
-            <line class="link" data-from="EMV" data-to="CVM" x1="500" y1="250" x2="670" y2="270"></line>
-            <line class="link" data-from="EMV" data-to="AID" x1="500" y1="250" x2="670" y2="320"></line>
-
-            <line class="link" data-from="Webhook" data-to="JWS" x1="160" y1="260" x2="320" y2="320"></line>
-            <line class="link" data-from="Webhook" data-to="Action Cable" x1="160" y1="260" x2="320" y2="280"></line>
-            <line class="link" data-from="Webhook" data-to="Purchase" x1="160" y1="260" x2="320" y2="200"></line>
-
-            <line class="link" data-from="STAN" data-to="RRN" x1="500" y1="170" x2="670" y2="180"></line>
-            <line class="link" data-from="STAN" data-to="Purchase" x1="500" y1="170" x2="320" y2="200"></line>
-            <line class="link" data-from="STAN" data-to="nomupay_psp_ref" x1="500" y1="170" x2="670" y2="120"></line>
-          </svg>
-
-          <button class="node" data-term="Device JWT" style="left: 80px; top: 70px;">Device JWT</button>
-          <button class="node" data-term="ES256" style="left: 300px; top: 20px;">ES256</button>
-          <button class="node" data-term="HS256" style="left: 300px; top: 120px;">HS256</button>
-          <button class="node" data-term="POS API" style="left: 300px; top: 220px;">POS API</button>
-
-          <button class="node" data-term="DUKPT" style="left: 440px; top: 50px;">DUKPT</button>
-          <button class="node" data-term="BDK" style="left: 670px; top: 20px;">BDK</button>
-          <button class="node" data-term="IPEK" style="left: 670px; top: 70px;">IPEK</button>
-          <button class="node" data-term="KSN" style="left: 670px; top: 120px;">KSN</button>
-
-          <button class="node" data-term="STAN" style="left: 440px; top: 150px;">STAN</button>
-          <button class="node" data-term="RRN" style="left: 670px; top: 170px;">RRN</button>
-          <button class="node" data-term="nomupay_psp_ref" style="left: 670px; top: 100px;">nomupay_psp_ref</button>
-
-          <button class="node" data-term="EMV" style="left: 440px; top: 230px;">EMV</button>
-          <button class="node" data-term="TLV" style="left: 670px; top: 210px;">TLV</button>
-          <button class="node" data-term="CVM" style="left: 670px; top: 260px;">CVM</button>
-          <button class="node" data-term="AID" style="left: 670px; top: 310px;">AID</button>
-
-          <button class="node" data-term="Webhook" style="left: 80px; top: 240px;">Webhook</button>
-          <button class="node" data-term="Purchase" style="left: 300px; top: 190px;">Purchase</button>
-          <button class="node" data-term="Action Cable" style="left: 300px; top: 270px;">Action Cable</button>
-          <button class="node" data-term="JWS" style="left: 300px; top: 310px;">JWS</button>
+      <div class="graph-fullscreen-wrapper" id="term-map">
+        <div class="graph-wrap" style="margin-top: 16px;">
+          <div class="graph-title" style="margin-bottom: 0;">Interactive Term Map</div>
+          <div class="graph-controls">
+            <button id="graph-reset">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              Reset
+            </button>
+            <button id="graph-fullscreen-toggle">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="fullscreen-icon-expand"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="fullscreen-icon-collapse" style="display:none;"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+              <span id="fullscreen-text">Fullscreen</span>
+            </button>
+            <button id="graph-sidebar-toggle" style="display: none;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/></svg>
+              Sidebar
+            </button>
+            <div class="graph-legend">
+              <span class="graph-legend-item"><span class="graph-legend-dot" style="background: #00f5ff;"></span>Auth</span>
+              <span class="graph-legend-item"><span class="graph-legend-dot" style="background: #ff8a00;"></span>Payments</span>
+              <span class="graph-legend-item"><span class="graph-legend-dot" style="background: #8cff00;"></span>Keys</span>
+              <span class="graph-legend-item"><span class="graph-legend-dot" style="background: #ff5577;"></span>EMV</span>
+              <span class="graph-legend-item"><span class="graph-legend-dot" style="background: #aa77ff;"></span>Security</span>
+              <span class="graph-legend-item"><span class="graph-legend-dot" style="background: #ffdd44;"></span>Platform</span>
+            </div>
+          </div>
+          <div class="graph-main-area">
+            <div id="d3-graph-container"></div>
+            <div class="graph-sidebar" id="graph-sidebar">
+              <div class="graph-sidebar-header" id="sidebar-header" style="display: none;">
+                <h3><span id="sidebar-term-name"></span><span class="category-badge" id="sidebar-category"></span></h3>
+              </div>
+              <div class="graph-sidebar-content" id="sidebar-content">
+                <div class="graph-sidebar-empty" id="sidebar-empty">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M12 16v-4M12 8h.01"/>
+                  </svg>
+                  <p>Click on any term in the graph to see detailed information and connections.</p>
+                </div>
+                <div id="sidebar-details" style="display: none;"></div>
+              </div>
+            </div>
+          </div>
+          <div class="graph-hint">Scroll to zoom • Drag to pan • Click node for details • Drag nodes to rearrange</div>
         </div>
-        <div class="map-info" id="map-info">Click a term to highlight its relationships.</div>
       </div>
+      <script src="https://d3js.org/d3.v7.min.js"></script>
+      <script>
+      (function() {
+        const categoryColors = {
+          'Auth': '#00f5ff',
+          'Payments': '#ff8a00',
+          'Keys': '#8cff00',
+          'EMV': '#ff5577',
+          'Security': '#aa77ff',
+          'Platform': '#ffdd44'
+        };
+
+        // Term descriptions for sidebar
+        const termDescriptions = {
+          'Device JWT': {
+            full: 'JSON Web Token for Device Authentication',
+            description: 'A long-lived token that proves a specific terminal is trusted. Required on every /api/v1/pos/* call.',
+            usage: 'Issued after successful terminal activation using ES256 signature verification.',
+            example: 'Authorization: Bearer eyJhbGciOiJIUzI1NiIs...'
+          },
+          'ES256': {
+            full: 'ECDSA using P-256 and SHA-256',
+            description: 'Elliptic curve digital signature algorithm used for terminal activation signatures.',
+            usage: 'Terminal signs activation challenge with private key; server verifies with JWK public key.',
+            example: 'Algorithm specified in JWT header: {"alg": "ES256"}'
+          },
+          'HS256': {
+            full: 'HMAC using SHA-256',
+            description: 'Symmetric signing algorithm used to sign Device JWTs after activation.',
+            usage: 'Hero Plus signs the JWT payload with a server-side secret.',
+            example: 'JWT signature using shared secret key'
+          },
+          'JWK': {
+            full: 'JSON Web Key',
+            description: 'Standard format for representing cryptographic keys, used to store terminal public keys.',
+            usage: 'Terminal registers its public key in JWK format during setup.',
+            example: '{"kty": "EC", "crv": "P-256", "x": "...", "y": "..."}'
+          },
+          'JWT': {
+            full: 'JSON Web Token',
+            description: 'Compact, URL-safe token format for securely transmitting claims between parties.',
+            usage: 'Base format for Device JWT and other authentication tokens.',
+            example: 'header.payload.signature (base64url encoded)'
+          },
+          'JWS': {
+            full: 'JSON Web Signature',
+            description: 'Signed JSON content used to verify webhook authenticity from NomuPay.',
+            usage: 'NomuPay signs webhook payloads; Hero Plus verifies before processing.',
+            example: 'Webhook payload with detached or attached signature'
+          },
+          'HMAC': {
+            full: 'Hash-based Message Authentication Code',
+            description: 'Cryptographic hash function combined with secret key for message integrity.',
+            usage: 'Used in HS256 algorithm for JWT signing.',
+            example: 'HMAC-SHA256(secret, message)'
+          },
+          'PIN': {
+            full: 'Personal Identification Number',
+            description: 'Secret numeric code used for cardholder verification or store access control.',
+            usage: 'Store PIN (4 digits) gates sensitive operations like refunds and voids.',
+            example: 'Enter 4-digit store PIN to unlock refund feature'
+          },
+          'PIN Token': {
+            full: 'PIN Authorization Token',
+            description: 'Short-lived token (5 minutes) issued after successful PIN verification.',
+            usage: 'Included with Device JWT to access PIN-protected endpoints.',
+            example: 'X-Pin-Token header on sensitive API calls'
+          },
+          'DUKPT': {
+            full: 'Derived Unique Key Per Transaction',
+            description: 'Key management scheme that generates a unique encryption key for every transaction.',
+            usage: 'Terminal encrypts card data with derived key; gateway can decrypt without storing keys on terminal.',
+            example: 'Each swipe/tap uses a fresh derived key from KSN counter'
+          },
+          'BDK': {
+            full: 'Base Derivation Key',
+            description: 'Master key stored in HSM used to derive terminal-specific keys.',
+            usage: 'Never leaves the secure HSM; used to generate IPEK for each terminal.',
+            example: 'Stored securely at payment processor/gateway'
+          },
+          'IPEK': {
+            full: 'Initial PIN Encryption Key',
+            description: 'Terminal-specific seed key derived from BDK, used to start DUKPT key derivation.',
+            usage: 'Injected into terminal during RKI process.',
+            example: 'Unique per terminal, derived from BDK + KSN initial value'
+          },
+          'KSN': {
+            full: 'Key Serial Number',
+            description: '10-byte value tracking terminal ID and transaction counter for DUKPT.',
+            usage: 'Sent with encrypted data so gateway can derive the same key.',
+            example: 'FFFF9876543210000001 (terminal ID + counter)'
+          },
+          'KCV': {
+            full: 'Key Check Value',
+            description: '3-byte value used to verify a key was injected correctly without revealing the key.',
+            usage: 'Compared after RKI to confirm successful key injection.',
+            example: 'Encrypt zeros with key, take first 3 bytes'
+          },
+          'RKI': {
+            full: 'Remote Key Injection',
+            description: 'Secure process to inject encryption keys into terminals over the network.',
+            usage: 'Sunmi Cloud handles RKI to provision DUKPT keys.',
+            example: 'Terminal requests keys from Sunmi Cloud during setup'
+          },
+          'HSM': {
+            full: 'Hardware Security Module',
+            description: 'Tamper-resistant hardware that protects cryptographic keys and performs secure operations.',
+            usage: 'Stores BDK and performs key derivation at the gateway.',
+            example: 'PCI-certified device at payment processor'
+          },
+          'EMV': {
+            full: 'Europay, Mastercard, Visa',
+            description: 'Global standard for chip card payments, defining card/terminal interaction.',
+            usage: 'All chip and contactless transactions follow EMV specifications.',
+            example: 'Chip card inserted or tapped triggers EMV flow'
+          },
+          'TLV': {
+            full: 'Tag-Length-Value',
+            description: 'Encoding format for EMV data where each field has a tag ID, length, and value.',
+            usage: 'Card and terminal exchange TLV-encoded data during transaction.',
+            example: '9F02 06 000000001000 (Amount tag, 6 bytes, $10.00)'
+          },
+          'AID': {
+            full: 'Application Identifier',
+            description: 'Identifies the card application (Visa, Mastercard, etc.) on a chip card.',
+            usage: 'Terminal selects AID to determine which payment network to use.',
+            example: 'A0000000031010 (Visa Credit/Debit)'
+          },
+          'CVM': {
+            full: 'Cardholder Verification Method',
+            description: 'Method used to verify the cardholder: PIN, signature, or device-based.',
+            usage: 'EMV kernel determines CVM based on card and terminal capabilities.',
+            example: 'Online PIN, Offline PIN, Signature, No CVM, CDCVM'
+          },
+          'TVR': {
+            full: 'Terminal Verification Results',
+            description: 'EMV tag recording terminal-side verification checks during transaction.',
+            usage: 'Included in authorization request for issuer review.',
+            example: '5 bytes of bit flags indicating verification status'
+          },
+          'TSI': {
+            full: 'Transaction Status Information',
+            description: 'EMV tag indicating which processing steps were completed.',
+            usage: 'Audit trail for transaction flow.',
+            example: '2 bytes showing offline auth attempted, CVM performed, etc.'
+          },
+          'CDCVM': {
+            full: 'Consumer Device CVM',
+            description: 'Cardholder verification performed on consumer device (phone) for contactless.',
+            usage: 'Apple Pay/Google Pay verify user via Face ID, fingerprint, or passcode.',
+            example: 'Tap phone, authenticate with biometric'
+          },
+          'PAN': {
+            full: 'Primary Account Number',
+            description: 'The card number (sensitive data requiring encryption).',
+            usage: 'Read from chip or magstripe, must be encrypted before transmission.',
+            example: '4111111111111111 (test Visa number)'
+          },
+          'PIN Block': {
+            full: 'Encrypted PIN Block',
+            description: 'PIN encrypted with DUKPT-derived key for secure transmission.',
+            usage: 'Sent to gateway for online PIN verification.',
+            example: 'ISO format 0/1/3/4 PIN block'
+          },
+          'STAN': {
+            full: 'System Trace Audit Number',
+            description: '6-digit number assigned by terminal to uniquely identify transaction within a day.',
+            usage: 'Resets daily; used with terminal ID for local reference.',
+            example: '000001 to 999999, stored in Purchase metadata'
+          },
+          'RRN': {
+            full: 'Retrieval Reference Number',
+            description: 'Reference number assigned by acquirer/gateway for transaction lookup.',
+            usage: 'Used for reconciliation, chargebacks, and support inquiries.',
+            example: '12-character alphanumeric from NomuPay'
+          },
+          'TID': {
+            full: 'Terminal ID',
+            description: 'NomuPay-assigned 14-digit identifier for the terminal.',
+            usage: 'Required in all payment requests to identify the terminal to NomuPay.',
+            example: '12345678901234'
+          },
+          'Purchase': {
+            full: 'Purchase Record',
+            description: 'Hero Plus database record storing transaction details and state.',
+            usage: 'Created for each payment attempt, updated via webhooks.',
+            example: 'Stores amount, status, STAN, RRN, nomupay_psp_ref'
+          },
+          'nomupay_psp_ref': {
+            full: 'NomuPay PSP Reference',
+            description: 'Unique transaction ID returned by NomuPay gateway.',
+            usage: 'Primary key for looking up transaction in NomuPay system.',
+            example: '8ac7a4a1890b1234...'
+          },
+          'Webhook': {
+            full: 'Webhook Notification',
+            description: 'HTTP callback from NomuPay to Hero Plus with transaction status updates.',
+            usage: 'Signed with JWS; updates Purchase record and triggers Action Cable push.',
+            example: 'POST /nomupay/webhooks with JWS-signed payload'
+          },
+          'NFC': {
+            full: 'Near Field Communication',
+            description: 'Short-range wireless technology for contactless payments.',
+            usage: 'Card or phone tapped within ~4cm of terminal antenna.',
+            example: 'Tap to pay with contactless card or mobile wallet'
+          },
+          'APM': {
+            full: 'Alternative Payment Method',
+            description: 'Non-card payment options like wallets, QR codes, or bank transfers.',
+            usage: 'Includes Alipay, WeChat Pay, PayNow, etc.',
+            example: 'Customer scans QR code to pay'
+          },
+          'POS API': {
+            full: 'Point of Sale API',
+            description: 'Hero Plus REST endpoints for terminal operations at /api/v1/pos/*.',
+            usage: 'Handles activation, payments, refunds, settlements.',
+            example: 'POST /api/v1/pos/payments/create'
+          },
+          'Action Cable': {
+            full: 'Rails Action Cable',
+            description: 'WebSocket framework for real-time communication with terminals.',
+            usage: 'Pushes payment status updates to terminal immediately.',
+            example: 'PosChannel broadcasts approval to terminal'
+          },
+          'NomuPay': {
+            full: 'NomuPay Payment Gateway',
+            description: 'Card-present payment processor handling EMV transactions.',
+            usage: 'Receives encrypted card data, returns approval/decline.',
+            example: 'POS API endpoint at NomuPay processes transactions'
+          },
+          'Sunmi': {
+            full: 'Sunmi Device Platform',
+            description: 'Hardware manufacturer providing POS terminals and cloud services.',
+            usage: 'P3 terminal runs the app; Sunmi Cloud provides RKI and MDM.',
+            example: 'Sunmi P3 with built-in printer and NFC'
+          },
+          'Hero Plus': {
+            full: 'Hero Plus Platform',
+            description: 'Our backend system handling authentication, API routing, and storage.',
+            usage: 'Middleware between terminal and payment gateway.',
+            example: 'Rails application hosted on AWS'
+          },
+          'terminal_id': {
+            full: 'Sunmi Terminal ID',
+            description: 'Unique device identifier from Sunmi SDK.',
+            usage: 'Used to identify the physical device during activation.',
+            example: 'P3-ABC123XYZ (from Sunmi SDK)'
+          },
+          'SDK': {
+            full: 'Software Development Kit',
+            description: 'Sunmi-provided libraries for accessing hardware features.',
+            usage: 'Read card, print receipts, get device info.',
+            example: 'SunmiPayLib for EMV kernel access'
+          },
+          'MDM': {
+            full: 'Mobile Device Management',
+            description: 'Remote device monitoring and control via Sunmi Cloud.',
+            usage: 'Check device status, push updates, remote lock.',
+            example: 'Sunmi Glow platform for fleet management'
+          },
+          'PCI DSS': {
+            full: 'Payment Card Industry Data Security Standard',
+            description: 'Security requirements for handling card data.',
+            usage: 'Hero Plus follows PCI DSS for secure data handling.',
+            example: 'No PAN stored unencrypted, audit logging'
+          },
+          'P2PE': {
+            full: 'Point-to-Point Encryption',
+            description: 'Card data encrypted at swipe/tap, decrypted only at secure endpoint.',
+            usage: 'DUKPT provides P2PE from terminal to HSM.',
+            example: 'Data encrypted before leaving terminal'
+          },
+          'TLS': {
+            full: 'Transport Layer Security',
+            description: 'Encryption protocol for secure data transmission over networks.',
+            usage: 'All API calls use HTTPS (TLS 1.2+).',
+            example: 'https:// endpoints with valid certificates'
+          },
+          'AES': {
+            full: 'Advanced Encryption Standard',
+            description: 'Symmetric encryption algorithm used in DUKPT and data protection.',
+            usage: 'AES-128 or AES-256 for encrypting sensitive data.',
+            example: 'Card data encrypted with AES-derived key'
+          },
+          'RSA': {
+            full: 'Rivest-Shamir-Adleman',
+            description: 'Asymmetric encryption used for key exchange and signatures.',
+            usage: 'TLS handshake uses RSA for initial key exchange.',
+            example: 'RSA-2048 certificate for HTTPS'
+          },
+          'CDE': {
+            full: 'Cardholder Data Environment',
+            description: 'Network segment where card data is processed or stored.',
+            usage: 'Must be isolated and protected per PCI DSS.',
+            example: 'Segregated network for payment processing'
+          }
+        };
+
+        const graphData = {
+          nodes: [
+            // Auth cluster
+            { id: 'Device JWT', category: 'Auth', importance: 3 },
+            { id: 'ES256', category: 'Auth', importance: 2 },
+            { id: 'HS256', category: 'Auth', importance: 2 },
+            { id: 'JWK', category: 'Auth', importance: 1 },
+            { id: 'JWT', category: 'Auth', importance: 2 },
+            { id: 'JWS', category: 'Auth', importance: 2 },
+            { id: 'HMAC', category: 'Auth', importance: 1 },
+            { id: 'PIN', category: 'Auth', importance: 2 },
+            { id: 'PIN Token', category: 'Auth', importance: 2 },
+
+            // Keys cluster
+            { id: 'DUKPT', category: 'Keys', importance: 3 },
+            { id: 'BDK', category: 'Keys', importance: 2 },
+            { id: 'IPEK', category: 'Keys', importance: 2 },
+            { id: 'KSN', category: 'Keys', importance: 2 },
+            { id: 'KCV', category: 'Keys', importance: 1 },
+            { id: 'RKI', category: 'Keys', importance: 2 },
+            { id: 'HSM', category: 'Keys', importance: 2 },
+
+            // EMV cluster
+            { id: 'EMV', category: 'EMV', importance: 3 },
+            { id: 'TLV', category: 'EMV', importance: 2 },
+            { id: 'AID', category: 'EMV', importance: 2 },
+            { id: 'CVM', category: 'EMV', importance: 2 },
+            { id: 'TVR', category: 'EMV', importance: 1 },
+            { id: 'TSI', category: 'EMV', importance: 1 },
+            { id: 'CDCVM', category: 'EMV', importance: 1 },
+            { id: 'PAN', category: 'EMV', importance: 2 },
+            { id: 'PIN Block', category: 'EMV', importance: 1 },
+
+            // Payments cluster
+            { id: 'STAN', category: 'Payments', importance: 3 },
+            { id: 'RRN', category: 'Payments', importance: 2 },
+            { id: 'TID', category: 'Payments', importance: 2 },
+            { id: 'Purchase', category: 'Payments', importance: 3 },
+            { id: 'nomupay_psp_ref', category: 'Payments', importance: 2 },
+            { id: 'Webhook', category: 'Payments', importance: 3 },
+            { id: 'NFC', category: 'Payments', importance: 1 },
+            { id: 'APM', category: 'Payments', importance: 1 },
+
+            // Platform cluster
+            { id: 'POS API', category: 'Platform', importance: 3 },
+            { id: 'Action Cable', category: 'Platform', importance: 2 },
+            { id: 'NomuPay', category: 'Platform', importance: 3 },
+            { id: 'Sunmi', category: 'Platform', importance: 3 },
+            { id: 'Hero Plus', category: 'Platform', importance: 3 },
+            { id: 'terminal_id', category: 'Platform', importance: 2 },
+            { id: 'SDK', category: 'Platform', importance: 1 },
+            { id: 'MDM', category: 'Platform', importance: 1 },
+
+            // Security cluster
+            { id: 'PCI DSS', category: 'Security', importance: 2 },
+            { id: 'P2PE', category: 'Security', importance: 2 },
+            { id: 'TLS', category: 'Security', importance: 2 },
+            { id: 'AES', category: 'Security', importance: 1 },
+            { id: 'RSA', category: 'Security', importance: 1 },
+            { id: 'CDE', category: 'Security', importance: 1 }
+          ],
+          links: [
+            // Auth relationships
+            { source: 'Device JWT', target: 'ES256', strength: 2 },
+            { source: 'Device JWT', target: 'HS256', strength: 2 },
+            { source: 'Device JWT', target: 'JWK', strength: 1 },
+            { source: 'Device JWT', target: 'POS API', strength: 3 },
+            { source: 'Device JWT', target: 'Hero Plus', strength: 2 },
+            { source: 'ES256', target: 'JWK', strength: 1 },
+            { source: 'HS256', target: 'HMAC', strength: 1 },
+            { source: 'JWT', target: 'Device JWT', strength: 2 },
+            { source: 'JWS', target: 'Webhook', strength: 2 },
+            { source: 'PIN', target: 'PIN Token', strength: 2 },
+            { source: 'PIN Token', target: 'POS API', strength: 2 },
+
+            // Keys relationships
+            { source: 'DUKPT', target: 'BDK', strength: 2 },
+            { source: 'DUKPT', target: 'IPEK', strength: 2 },
+            { source: 'DUKPT', target: 'KSN', strength: 2 },
+            { source: 'DUKPT', target: 'EMV', strength: 2 },
+            { source: 'BDK', target: 'IPEK', strength: 1 },
+            { source: 'KSN', target: 'IPEK', strength: 1 },
+            { source: 'RKI', target: 'DUKPT', strength: 2 },
+            { source: 'RKI', target: 'Sunmi', strength: 2 },
+            { source: 'RKI', target: 'KCV', strength: 1 },
+            { source: 'HSM', target: 'BDK', strength: 2 },
+            { source: 'HSM', target: 'P2PE', strength: 1 },
+
+            // EMV relationships
+            { source: 'EMV', target: 'TLV', strength: 3 },
+            { source: 'EMV', target: 'AID', strength: 2 },
+            { source: 'EMV', target: 'CVM', strength: 2 },
+            { source: 'EMV', target: 'TVR', strength: 1 },
+            { source: 'EMV', target: 'TSI', strength: 1 },
+            { source: 'EMV', target: 'PAN', strength: 2 },
+            { source: 'CVM', target: 'PIN', strength: 2 },
+            { source: 'CVM', target: 'CDCVM', strength: 1 },
+            { source: 'PIN', target: 'PIN Block', strength: 2 },
+            { source: 'PIN Block', target: 'DUKPT', strength: 2 },
+            { source: 'NFC', target: 'CDCVM', strength: 1 },
+
+            // Payments relationships
+            { source: 'STAN', target: 'RRN', strength: 2 },
+            { source: 'STAN', target: 'Purchase', strength: 3 },
+            { source: 'STAN', target: 'nomupay_psp_ref', strength: 2 },
+            { source: 'RRN', target: 'NomuPay', strength: 2 },
+            { source: 'TID', target: 'NomuPay', strength: 2 },
+            { source: 'TID', target: 'terminal_id', strength: 1 },
+            { source: 'Purchase', target: 'Hero Plus', strength: 3 },
+            { source: 'Webhook', target: 'Purchase', strength: 3 },
+            { source: 'Webhook', target: 'Action Cable', strength: 2 },
+            { source: 'Webhook', target: 'NomuPay', strength: 2 },
+            { source: 'nomupay_psp_ref', target: 'NomuPay', strength: 2 },
+            { source: 'APM', target: 'NFC', strength: 1 },
+
+            // Platform relationships
+            { source: 'POS API', target: 'Hero Plus', strength: 3 },
+            { source: 'Action Cable', target: 'Hero Plus', strength: 2 },
+            { source: 'NomuPay', target: 'Hero Plus', strength: 3 },
+            { source: 'Sunmi', target: 'terminal_id', strength: 2 },
+            { source: 'Sunmi', target: 'SDK', strength: 2 },
+            { source: 'Sunmi', target: 'MDM', strength: 1 },
+            { source: 'SDK', target: 'EMV', strength: 1 },
+
+            // Security relationships
+            { source: 'PCI DSS', target: 'P2PE', strength: 2 },
+            { source: 'PCI DSS', target: 'CDE', strength: 1 },
+            { source: 'P2PE', target: 'DUKPT', strength: 2 },
+            { source: 'TLS', target: 'POS API', strength: 2 },
+            { source: 'AES', target: 'DUKPT', strength: 1 },
+            { source: 'RSA', target: 'TLS', strength: 1 }
+          ]
+        };
+
+        let currentSimulation = null;
+        let currentSvg = null;
+        let currentZoom = null;
+        let selectedNodeId = null;
+
+        // Helper to get CSS variable value
+        function getCSSVar(name) {
+          return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+        }
+
+        function getConnectedNodes(nodeId) {
+          const connected = new Set();
+          graphData.links.forEach(l => {
+            const src = typeof l.source === 'object' ? l.source.id : l.source;
+            const tgt = typeof l.target === 'object' ? l.target.id : l.target;
+            if (src === nodeId) connected.add(tgt);
+            if (tgt === nodeId) connected.add(src);
+          });
+          return connected;
+        }
+
+        function updateSidebar(nodeId) {
+          const header = document.getElementById('sidebar-header');
+          const empty = document.getElementById('sidebar-empty');
+          const details = document.getElementById('sidebar-details');
+          const termName = document.getElementById('sidebar-term-name');
+          const categoryBadge = document.getElementById('sidebar-category');
+
+          if (!nodeId) {
+            header.style.display = 'none';
+            empty.style.display = 'block';
+            details.style.display = 'none';
+            return;
+          }
+
+          const node = graphData.nodes.find(n => n.id === nodeId);
+          const desc = termDescriptions[nodeId] || {};
+          const connected = getConnectedNodes(nodeId);
+
+          header.style.display = 'block';
+          empty.style.display = 'none';
+          details.style.display = 'block';
+
+          termName.textContent = nodeId;
+          categoryBadge.textContent = node?.category || 'Unknown';
+          categoryBadge.style.background = categoryColors[node?.category] || '#666';
+          categoryBadge.style.color = '#000';
+
+          details.innerHTML = `
+            <div class="sidebar-section">
+              <h4>Full Name</h4>
+              <p>${desc.full || nodeId}</p>
+            </div>
+            <div class="sidebar-section">
+              <h4>Description</h4>
+              <p>${desc.description || 'No description available.'}</p>
+            </div>
+            ${desc.usage ? `<div class="sidebar-section">
+              <h4>Usage</h4>
+              <p>${desc.usage}</p>
+            </div>` : ''}
+            ${desc.example ? `<div class="sidebar-section">
+              <h4>Example</h4>
+              <p class="example-code">${desc.example}</p>
+            </div>` : ''}
+            <div class="sidebar-section">
+              <h4>Connected Terms (${connected.size})</h4>
+              <div class="sidebar-connections">
+                ${Array.from(connected).map(term => {
+                  const termNode = graphData.nodes.find(n => n.id === term);
+                  const color = categoryColors[termNode?.category] || '#666';
+                  return `<button class="sidebar-connection" data-term="${term}" style="border-left: 3px solid ${color};">${term}</button>`;
+                }).join('')}
+              </div>
+            </div>
+          `;
+
+          // Add click handlers for connected term buttons
+          details.querySelectorAll('.sidebar-connection').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const term = btn.getAttribute('data-term');
+              selectNode(term);
+            });
+          });
+        }
+
+        function selectNode(nodeId) {
+          selectedNodeId = nodeId;
+          updateSidebar(nodeId);
+          if (window.updateGraphHighlights) {
+            window.updateGraphHighlights(nodeId);
+          }
+        }
+
+        function initD3Graph() {
+          const container = document.getElementById('d3-graph-container');
+          if (!container) return;
+
+          const width = container.clientWidth || 800;
+          const height = container.clientHeight || 520;
+
+          // Clear any existing content
+          container.innerHTML = '';
+
+          const svg = d3.select(container)
+            .append('svg')
+            .attr('width', '100%')
+            .attr('height', '100%')
+            .attr('viewBox', [0, 0, width, height]);
+
+          currentSvg = svg;
+
+          // Add zoom behavior
+          const g = svg.append('g');
+          const zoom = d3.zoom()
+            .scaleExtent([0.3, 3])
+            .on('zoom', (event) => g.attr('transform', event.transform));
+          svg.call(zoom);
+          currentZoom = zoom;
+
+          // Create force simulation
+          const simulation = d3.forceSimulation(graphData.nodes)
+            .force('link', d3.forceLink(graphData.links)
+              .id(d => d.id)
+              .distance(d => 120 - d.strength * 15)
+              .strength(d => d.strength * 0.25))
+            .force('charge', d3.forceManyBody()
+              .strength(d => -250 - d.importance * 60))
+            .force('center', d3.forceCenter(width / 2, height / 2))
+            .force('collision', d3.forceCollide()
+              .radius(d => 40 + d.importance * 10));
+
+          currentSimulation = simulation;
+
+          // Get theme-aware colors
+          const linkColor = getCSSVar('--border-light') || '#3a4a6a';
+          const nodeBg = getCSSVar('--graph-node-bg') || '#101624';
+          const textColor = getCSSVar('--ink') || '#e8f1ff';
+
+          // Draw links
+          const link = g.append('g')
+            .selectAll('line')
+            .data(graphData.links)
+            .join('line')
+            .attr('stroke', linkColor)
+            .attr('stroke-width', d => d.strength)
+            .attr('stroke-opacity', 0.6);
+
+          // Create node groups
+          const node = g.append('g')
+            .selectAll('g')
+            .data(graphData.nodes)
+            .join('g')
+            .attr('cursor', 'pointer')
+            .call(d3.drag()
+              .on('start', dragstarted)
+              .on('drag', dragged)
+              .on('end', dragended));
+
+          // Add rectangles for nodes
+          node.append('rect')
+            .attr('rx', 6)
+            .attr('ry', 6)
+            .attr('fill', nodeBg)
+            .attr('stroke', d => categoryColors[d.category])
+            .attr('stroke-width', 2)
+            .attr('width', d => Math.max(70, d.id.length * 7 + 16))
+            .attr('height', 28)
+            .attr('x', d => -Math.max(70, d.id.length * 7 + 16) / 2)
+            .attr('y', -14);
+
+          // Add text labels
+          node.append('text')
+            .text(d => d.id)
+            .attr('text-anchor', 'middle')
+            .attr('dominant-baseline', 'middle')
+            .attr('fill', textColor)
+            .attr('font-family', 'Space Mono, monospace')
+            .attr('font-size', d => d.importance >= 3 ? '11px' : '10px')
+            .attr('font-weight', d => d.importance >= 3 ? 'bold' : 'normal');
+
+          // Click handlers
+          node.on('click', (event, d) => {
+            event.stopPropagation();
+            const newSelection = selectedNodeId === d.id ? null : d.id;
+            selectNode(newSelection);
+          });
+
+          svg.on('click', () => {
+            selectNode(null);
+          });
+
+          // Global highlight update function
+          window.updateGraphHighlights = function(nodeId) {
+            const nodeBgColor = getCSSVar('--graph-node-bg') || '#101624';
+            const linkDefaultColor = getCSSVar('--border-light') || '#3a4a6a';
+            const borderDim = getCSSVar('--border') || '#2a2a3a';
+            const accentColor = getCSSVar('--accent') || '#00f5ff';
+            const accent2Color = getCSSVar('--accent-2') || '#ff8a00';
+            const textColor = getCSSVar('--ink') || '#e8f1ff';
+            const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+            // Solarized light colors
+            const selectedFill = isLight ? '#d5e8f0' : '#1f3d4d';      // light blue tint
+            const connectedFill = isLight ? '#f5e6d3' : '#1e1a2a';     // light orange tint
+            const dimFill = isLight ? '#fdf6e3' : '#0a0a0f';           /* base3 */
+            const dimLink = isLight ? '#d3cbb7' : '#1a2a3a';
+            const dimText = isLight ? '#93a1a1' : '#4a5a6a';           // muted text for non-highlighted
+
+            // Always update text colors for theme
+            node.select('text').attr('fill', textColor);
+
+            if (!nodeId) {
+              node.select('rect')
+                .attr('stroke', d => categoryColors[d.category])
+                .attr('stroke-width', 2)
+                .attr('fill', nodeBgColor);
+              link.attr('stroke', linkDefaultColor).attr('stroke-opacity', 0.6);
+              return;
+            }
+
+            const connectedNodes = getConnectedNodes(nodeId);
+
+            node.select('rect')
+              .attr('stroke', d => {
+                if (d.id === nodeId) return isLight ? '#073642' : '#ffffff';
+                if (connectedNodes.has(d.id)) return accent2Color;
+                return borderDim;
+              })
+              .attr('stroke-width', d => d.id === nodeId ? 3 : 2)
+              .attr('fill', d => {
+                if (d.id === nodeId) return selectedFill;
+                if (connectedNodes.has(d.id)) return connectedFill;
+                return dimFill;
+              });
+
+            // Update text colors based on selection
+            node.select('text')
+              .attr('fill', d => {
+                if (d.id === nodeId || connectedNodes.has(d.id)) return textColor;
+                return dimText;
+              });
+
+            link
+              .attr('stroke', l => {
+                const src = typeof l.source === 'object' ? l.source.id : l.source;
+                const tgt = typeof l.target === 'object' ? l.target.id : l.target;
+                if (src === nodeId || tgt === nodeId) return accentColor;
+                return dimLink;
+              })
+              .attr('stroke-opacity', l => {
+                const src = typeof l.source === 'object' ? l.source.id : l.source;
+                const tgt = typeof l.target === 'object' ? l.target.id : l.target;
+                return (src === nodeId || tgt === nodeId) ? 1 : 0.15;
+              });
+          };
+
+          // Update positions on simulation tick
+          simulation.on('tick', () => {
+            link
+              .attr('x1', d => d.source.x)
+              .attr('y1', d => d.source.y)
+              .attr('x2', d => d.target.x)
+              .attr('y2', d => d.target.y);
+
+            node.attr('transform', d => `translate(${d.x},${d.y})`);
+          });
+
+          function dragstarted(event, d) {
+            if (!event.active) simulation.alphaTarget(0.3).restart();
+            d.fx = d.x;
+            d.fy = d.y;
+          }
+
+          function dragged(event, d) {
+            d.fx = event.x;
+            d.fy = event.y;
+          }
+
+          function dragended(event, d) {
+            if (!event.active) simulation.alphaTarget(0);
+            d.fx = null;
+            d.fy = null;
+          }
+
+          // Restore selection and ensure correct colors for theme
+          if (selectedNodeId) {
+            window.updateGraphHighlights(selectedNodeId);
+          } else {
+            // Still need to set correct text colors for current theme
+            window.updateGraphHighlights(null);
+          }
+        }
+
+        // Fullscreen toggle
+        function initFullscreenToggle() {
+          const wrapper = document.getElementById('term-map');
+          const toggleBtn = document.getElementById('graph-fullscreen-toggle');
+          const expandIcon = document.getElementById('fullscreen-icon-expand');
+          const collapseIcon = document.getElementById('fullscreen-icon-collapse');
+          const toggleText = document.getElementById('fullscreen-text');
+
+          if (!wrapper || !toggleBtn) return;
+
+          let isFullscreen = false;
+
+          toggleBtn.addEventListener('click', () => {
+            isFullscreen = !isFullscreen;
+            wrapper.classList.toggle('is-fullscreen', isFullscreen);
+            expandIcon.style.display = isFullscreen ? 'none' : 'block';
+            collapseIcon.style.display = isFullscreen ? 'block' : 'none';
+            toggleText.textContent = isFullscreen ? 'Exit' : 'Fullscreen';
+            document.body.style.overflow = isFullscreen ? 'hidden' : '';
+
+            // Reinitialize graph after layout change
+            setTimeout(initD3Graph, 100);
+          });
+
+          // ESC key to exit fullscreen
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && isFullscreen) {
+              toggleBtn.click();
+            }
+          });
+        }
+
+        // Reset button
+        function initResetButton() {
+          const resetBtn = document.getElementById('graph-reset');
+          if (!resetBtn) return;
+
+          resetBtn.addEventListener('click', () => {
+            if (currentSvg && currentZoom) {
+              currentSvg.transition().duration(500).call(currentZoom.transform, d3.zoomIdentity);
+            }
+          });
+        }
+
+        // Initialize everything
+        function init() {
+          initD3Graph();
+          initFullscreenToggle();
+          initResetButton();
+        }
+
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', init);
+        } else {
+          init();
+        }
+
+        // Reinitialize on window resize
+        let resizeTimeout;
+        window.addEventListener('resize', () => {
+          clearTimeout(resizeTimeout);
+          resizeTimeout = setTimeout(initD3Graph, 250);
+        });
+
+        // Theme change handler - reinitialize graph
+        window.addEventListener('themechange', () => {
+          setTimeout(initD3Graph, 50);
+        });
+      })();
+      </script>
+
+      <!-- Theme Toggle Script -->
+      <script>
+      (function() {
+        const toggle = document.getElementById('theme-toggle');
+        const label = document.getElementById('theme-label');
+        const html = document.documentElement;
+
+        // Check for saved preference or system preference
+        function getPreferredTheme() {
+          const saved = localStorage.getItem('theme');
+          if (saved) return saved;
+          return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+
+        function setTheme(theme) {
+          html.setAttribute('data-theme', theme);
+          localStorage.setItem('theme', theme);
+          label.textContent = theme === 'dark' ? 'Light' : 'Dark';
+          // Dispatch event for graph to reinitialize
+          window.dispatchEvent(new Event('themechange'));
+        }
+
+        // Initialize theme
+        setTheme(getPreferredTheme());
+
+        // Toggle handler
+        toggle.addEventListener('click', () => {
+          const current = html.getAttribute('data-theme');
+          setTheme(current === 'dark' ? 'light' : 'dark');
+        });
+
+        // Listen for system preference changes
+        window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', (e) => {
+          if (!localStorage.getItem('theme')) {
+            setTheme(e.matches ? 'light' : 'dark');
+          }
+        });
+      })();
+      </script>
     </section>
 
     <section id="wiki">
