@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hero Plus POS Story Flow</title>
+    <style>
+      :root {
+        --bg: #f4efe4;
+        --panel: rgba(255, 252, 246, 0.92);
+        --panel-border: #d7c7a5;
+        --text: #1f2937;
+        --muted: #5b6472;
+        --accent: #134e4a;
+        --accent-2: #7c2d12;
+        --shadow: 0 16px 48px rgba(31, 41, 55, 0.12);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background:
+          radial-gradient(circle at top left, rgba(19, 78, 74, 0.09), transparent 28%),
+          radial-gradient(circle at top right, rgba(124, 45, 18, 0.08), transparent 24%),
+          linear-gradient(180deg, #f8f4ec 0%, var(--bg) 100%);
+        color: var(--text);
+        font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+      }
+
+      body {
+        display: flex;
+        flex-direction: column;
+      }
+
+      a {
+        color: var(--accent);
+      }
+
+      .header {
+        padding: 18px 20px 12px;
+      }
+
+      .home-link {
+        display: inline-flex;
+        margin-bottom: 10px;
+        text-decoration: none;
+        font-size: 14px;
+      }
+
+      .title-row {
+        display: flex;
+        gap: 12px;
+        justify-content: space-between;
+        align-items: end;
+        flex-wrap: wrap;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(24px, 3vw, 38px);
+        line-height: 1.08;
+        letter-spacing: -0.02em;
+      }
+
+      .subtitle {
+        margin-top: 6px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .toolbar {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 14px;
+      }
+
+      button {
+        border: 1px solid var(--panel-border);
+        background: var(--panel);
+        color: var(--text);
+        padding: 9px 12px;
+        border-radius: 999px;
+        font: inherit;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(31, 41, 55, 0.06);
+      }
+
+      button:hover {
+        border-color: var(--accent);
+      }
+
+      .layout {
+        flex: 1;
+        min-height: 0;
+        padding: 0 16px 16px;
+      }
+
+      .beats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .beat {
+        border: 1px solid var(--panel-border);
+        border-radius: 18px;
+        background: var(--panel);
+        box-shadow: var(--shadow);
+        padding: 14px 14px 12px;
+      }
+
+      .beat strong {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 14px;
+      }
+
+      .beat p {
+        margin: 0;
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.45;
+      }
+
+      .viewer-shell {
+        height: calc(100vh - 330px);
+        min-height: 580px;
+        border: 1px solid var(--panel-border);
+        border-radius: 22px;
+        background: var(--panel);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        position: relative;
+      }
+
+      .viewer-meta {
+        position: absolute;
+        top: 12px;
+        right: 14px;
+        z-index: 3;
+        background: rgba(255, 255, 255, 0.86);
+        border: 1px solid rgba(215, 199, 165, 0.95);
+        border-radius: 999px;
+        padding: 7px 12px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .viewer {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .viewer svg {
+        width: 100%;
+        height: 100%;
+      }
+
+      .loading,
+      .error {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        text-align: center;
+      }
+
+      .error {
+        color: var(--accent-2);
+      }
+
+      .hint {
+        margin-top: 8px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      @media (max-width: 720px) {
+        .header {
+          padding: 14px 14px 10px;
+        }
+
+        .layout {
+          padding: 0 10px 10px;
+        }
+
+        .viewer-shell {
+          height: calc(100vh - 460px);
+          min-height: 520px;
+          border-radius: 16px;
+        }
+
+        .viewer-meta {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="header">
+      <a class="home-link" href="index.html">← Back to POS Terms and Flows</a>
+      <div class="title-row">
+        <div>
+          <h1>The Life of a Hero Plus POS Terminal</h1>
+          <div class="subtitle">A story flow from store assignment and Sunmi RKI to routing, payments, voids, refunds, recovery, and settlement.</div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <button type="button" id="fitBtn">Fit</button>
+        <button type="button" id="zoomInBtn">Zoom In</button>
+        <button type="button" id="zoomOutBtn">Zoom Out</button>
+        <button type="button" id="resetBtn">Reset</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="beats" aria-label="Story beats">
+        <article class="beat">
+          <strong>1. Cast the terminal</strong>
+          <p>The merchant assigns a store, chooses routing rules, and creates the terminal record.</p>
+        </article>
+        <article class="beat">
+          <strong>2. Load the keys</strong>
+          <p>Sunmi RKI uploads, assigns, and injects the payment keys that make card acceptance possible.</p>
+        </article>
+        <article class="beat">
+          <strong>3. Earn a passport</strong>
+          <p>The device activates with Hero Plus, receives a Device JWT, then fetches config and heartbeat rules.</p>
+        </article>
+        <article class="beat">
+          <strong>4. Pick the road</strong>
+          <p>Hero Plus decides whether the payment belongs to NomuPay, Airwallex card-present, or Airwallex wallet QR.</p>
+        </article>
+        <article class="beat">
+          <strong>5. Hear the ending</strong>
+          <p>Webhooks, refresh, polling, and Action Cable make sure terminal, gateway, and database agree on the result.</p>
+        </article>
+        <article class="beat">
+          <strong>6. Close the day</strong>
+          <p>Refunds, voids, captures, increments, and settlement all reuse the stored route and purchase state.</p>
+        </article>
+      </section>
+
+      <section class="viewer-shell">
+        <div class="viewer-meta">Drag to pan. Use mouse wheel or toolbar to zoom.</div>
+        <div class="viewer" id="viewer">
+          <div class="loading" id="loading">
+            <div>
+              <div>Rendering Mermaid diagram...</div>
+              <div class="hint">If this page stays blank, check that CDN scripts can load.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js"></script>
+    <script>
+      const diagramSource = String.raw`flowchart TB
+
+subgraph P0["0. Admin Setup and Store Assignment"]
+direction TB
+  A0["0.1 Configure merchant and store<br/>Admin data setup<br/>store.pos_acquirer<br/>store.pos_acquirer_routing<br/>enabled_payment_gateways<br/>enabled_payment_method_types<br/>StorePin feature rules"]:::admin
+  A1["0.2 Create or update terminal record<br/>POST /admin/pos_terminals<br/>PATCH /admin/pos_terminals/:id<br/>Assign store_id, terminal_id, terminal_type<br/>payload.sunmi_sn / nomupay_tid / awx_tid"]:::admin
+  A2["0.3 PosTerminal model hooks<br/>after_commit on create -> ProvisionTerminalRkiJob<br/>after_update store_id -> auto-create StorePin if missing"]:::async
+  A0 --> A1 --> A2
+end
+
+subgraph P1["1. Sunmi RKI Provisioning and Key Injection"]
+direction TB
+  B0{"1.1 RKI trigger source?"}:::decision
+  B1["1.1a Automatic provisioning<br/>ProvisionTerminalRkiJob.perform_later"]:::async
+  B2["1.1b Manual admin actions<br/>POST /admin/pos_terminals/:id/provision_rki<br/>POST /admin/pos_terminals/:id/upload_rki<br/>POST /admin/pos_terminals/:id/assign_rki<br/>POST /admin/pos_terminals/:id/retry_rki"]:::admin
+  B3["1.2 SunmiRkiService upload flow<br/>/key/getProtectKey<br/>/key/saveInitialKey<br/>/key/uploadKey"]:::gateway
+  B4["1.3 Assign uploaded key to device serial<br/>/key/assignKey"]:::gateway
+  B5["1.4 Create injection task on Sunmi Cloud<br/>/task/createTask"]:::gateway
+  B6["1.5 Sync injection confirmation<br/>SyncRkiInjectionStatusJob<br/>or POST /admin/pos_terminals/:id/sync_rki<br/>/device/injectStatus"]:::async
+  B7["1.6 Terminal payload state<br/>rki_status:<br/>not_uploaded -> pending -> uploaded -> assigned -> task_created"]:::data
+  B8["1.7 Admin maintenance and recovery<br/>POST /admin/pos_terminals/:id/revoke_rki<br/>POST /admin/pos_terminals/:id/delete_rki_key<br/>POST /admin/pos_terminals/:id/unbind_rki<br/>POST /admin/pos_terminals/:id/unlock_rki<br/>GET /admin/pos_terminals/:id/rki_audit_logs"]:::admin
+  B0 --> B1 --> B3
+  B0 --> B2 --> B3
+  B3 --> B4 --> B5 --> B6 --> B7
+  B4 --> B8
+  B5 --> B8
+end
+
+subgraph P2["2. Terminal Activation and Bootstrap"]
+direction TB
+  C0["2.1 Terminal boots with serial and app build<br/>Sunmi device knows terminal_id or activation_code"]:::terminal
+  C1["2.2 Activate terminal<br/>POST /api/v1/pos/terminals/activate<br/>ES256 signature path or activation_code path"]:::api
+  C2{"2.3 RKI uploaded or assigned?"}:::decision
+  C3["2.3a Not ready<br/>202 Accepted or 422<br/>queue ProvisionTerminalRkiJob<br/>retry_after: 30"]:::warn
+  C4["2.3b Activation success<br/>save public_key_jwk and device_info<br/>set terminal active<br/>issue 90-day device JWT"]:::api
+  C5["2.4 Fetch terminal config<br/>GET /api/v1/pos/terminals/config<br/>returns terminal, store, merchant,<br/>payment_config, terminal_settings"]:::api
+  C6["2.5 Heartbeat loop<br/>GET /api/v1/pos/terminals/heartbeat<br/>touch last_seen_at"]:::api
+  C7["2.6 Optional app update check<br/>GET /api/v1/pos/terminals/latest_app_version<br/>Sunmi app store proxy"]:::api
+  C0 --> C1 --> C2
+  C2 -->|No| C3
+  C2 -->|Yes| C4 --> C5 --> C6
+  C5 --> C7
+end
+
+subgraph P3["3. PIN Verification and Runtime Preconditions"]
+direction TB
+  D0["3.1 Terminal chooses protected action<br/>sale / refund / void / settlement / transactions"]:::terminal
+  D1["3.2 Verify store PIN<br/>POST /api/v1/pos/auth/verify-pin<br/>returns 5-minute pin_token"]:::api
+  D2["3.3 Rate limiting and lockout<br/>5 failed attempts -> 15 minute lock"]:::warn
+  D3["3.4 Runtime inputs now available<br/>Authorization: Bearer device_jwt<br/>X-Pin-Token: pin_token when required"]:::data
+  D0 --> D1 --> D3
+  D1 -->|invalid PIN| D2
+end
+
+subgraph P4["4. Routing and Transaction Entry"]
+direction TB
+  E0["4.1 Cashier starts transaction<br/>card sale or wallet QR"]:::terminal
+  E1["4.2 Routing inputs from config<br/>payment_config.acquirer_routing<br/>payment_config.acquirer_config<br/>supported_card_schemes<br/>wallet_methods"]:::data
+  E2{"4.3 Transaction family?"}:::decision
+  E3["4.4 Card create endpoint<br/>POST /api/v1/pos/payments"]:::api
+  E4["4.5 Wallet create endpoint<br/>POST /api/v1/pos/wallet_payments"]:::api
+  E5["4.6 Routing resolution in PosAcquirerRouting<br/>params.acquirer<br/>-> params.card_scheme<br/>-> store.pos_acquirer_routing<br/>-> store.pos_acquirer<br/>-> default nomupay"]:::api
+  E0 --> E1 --> E2
+  E2 -->|Card| E3 --> E5
+  E2 -->|Wallet| E4
+end
+
+subgraph P5["5. Card Payment Flow"]
+direction TB
+  F0{"5.1 Resolved card acquirer?"}:::decision
+  F1["5.2 Nomupay create flow<br/>POST /api/v1/pos/payments<br/>requires card_data on create"]:::api
+  F2["5.3 Hero Plus payment create<br/>build Purchase and STAN<br/>NomupayPosService.create_payment"]:::api
+  F3["5.4 Nomupay gateway interaction<br/>backend-confirm card flow<br/>response and optional POST /nomupay/webhooks"]:::gateway
+  F4{"5.5 auto_capture?"}:::decision
+  F5["5.6 Immediate or async success path<br/>purchase completed or active<br/>may enqueue CaptureNomupayPosPaymentJob<br/>broadcast payment_status_update"]:::async
+  F6["5.7 Pre-auth path<br/>purchase status pre_authorized"]:::data
+
+  G1["5.8 Airwallex create flow<br/>POST /api/v1/pos/payments<br/>normal path sends no card_data"]:::api
+  G2["5.9 Hero Plus payment create<br/>build Purchase and STAN<br/>AirwallexPosService.create_terminal_payment_intent"]:::api
+  G3["5.10 API response to terminal<br/>payment_intent_id + client_secret<br/>purchase_metadata.awx_*<br/>purchase status stays not_started"]:::api
+  G4["5.11 Sunmi terminal runs Airwallex SDK<br/>chip / contactless / magstripe / PIN / CVM<br/>card-present confirmation happens here"]:::terminal
+  G5["5.12 Optional post-confirm enrichment<br/>PATCH /api/v1/pos/payments/:id/card_data<br/>entry_mode, cvm_method, TSI, TVR, AID,<br/>application_label, cryptogram, trace_number"]:::api
+  G6["5.13 Airwallex webhook processing<br/>POST /airwallex/webhooks<br/>payment_intent.* and refund.* events"]:::gateway
+  G7["5.14 Purchase updates and broadcasts<br/>status active / completed / declined / voided / refunded<br/>ActionCable pos_terminal_terminal_id<br/>OrdersChannel"]:::async
+
+  E5 --> F0
+  F0 -->|nomupay| F1 --> F2 --> F3 --> F4
+  F4 -->|true| F5
+  F4 -->|false| F6
+
+  F0 -->|airwallex| G1 --> G2 --> G3 --> G4 --> G6 --> G7
+  G4 --> G5
+  G5 --> G6
+end
+
+subgraph P6["6. Wallet QR Flow"]
+direction TB
+  H0["6.1 Wallet payment create<br/>POST /api/v1/pos/wallet_payments"]:::api
+  H1["6.2 Hero Plus wallet flow<br/>build Purchase<br/>AirwallexOnlineService.create_checkout"]:::api
+  H2["6.3 Confirm wallet method<br/>AirwallexOnlineService.confirm_wallet_payment"]:::gateway
+  H3["6.4 Terminal displays QR or redirect state<br/>purchase status active"]:::terminal
+  H4["6.5 Webhook completion path<br/>POST /airwallex/webhooks<br/>then ActionCable broadcast"]:::async
+  E4 --> H0 --> H1 --> H2 --> H3 --> H4
+end
+
+subgraph P7["7. Inquiry, Polling, and Status Recovery"]
+direction TB
+  I0["7.1 Direct purchase read<br/>GET /api/v1/pos/payments/:id"]:::api
+  I1["7.2 Live refresh from gateway<br/>GET /api/v1/pos/payments/:id?refresh=true"]:::api
+  I2["7.3 Polling fallback by purchase id<br/>GET /api/v1/pos/transactions/:id/status"]:::api
+  I3["7.4 Polling fallback by STAN<br/>GET /api/v1/pos/transactions/lookup/status?stan=..."]:::api
+  I4["7.5 Uncertain timeout recovery<br/>ResolveUncertainPosTransactionJob<br/>gateway inquiry and state repair"]:::async
+end
+
+subgraph P8["8. Follow-up Actions: Capture, Void, Refund, Increment"]
+direction TB
+  J0{"8.1 Which follow-up action?"}:::decision
+  J1["8.2 Capture pre-auth<br/>POST /api/v1/pos/payments/:id/capture"]:::api
+  J2["8.3 Void or reverse<br/>POST /api/v1/pos/payments/:id/reverse"]:::api
+  J3["8.4 Refund full or partial<br/>POST /api/v1/pos/payments/:id/refund"]:::api
+  J4["8.5 Increment pre-auth<br/>POST /api/v1/pos/payments/:id/increment"]:::api
+  J5["8.6 Follow-up routing key<br/>purchase_metadata.acquirer<br/>-> pos_payment_service_for(purchase)"]:::data
+  J6["8.7 Nomupay follow-up service path<br/>NomupayPosService capture/reverse/refund/increment<br/>optional POST /nomupay/webhooks"]:::gateway
+  J7["8.8 Airwallex follow-up service path<br/>AirwallexPosService capture/cancel/refund/increment<br/>plus POST /airwallex/webhooks for final state"]:::gateway
+  J8["8.9 Purchase state and broadcasts<br/>completed / canceled / refunded / partially_refunded<br/>terminal and order subscribers notified"]:::async
+  J0 --> J1 --> J5
+  J0 --> J2 --> J5
+  J0 --> J3 --> J5
+  J0 --> J4 --> J5
+  J5 -->|nomupay| J6 --> J8
+  J5 -->|airwallex| J7 --> J8
+end
+
+subgraph P9["9. Settlement and Batch Close"]
+direction TB
+  K0["9.1 Settlement report<br/>GET /api/v1/pos/settlements"]:::api
+  K1["9.2 Close current batch<br/>POST /api/v1/pos/settlements/close_batch"]:::api
+  K2["9.3 Terminal batch number increments<br/>PosTerminal.current_batch_number"]:::data
+  K0 --> K1 --> K2
+end
+
+A2 --> B0
+B7 --> C1
+C6 --> D0
+D3 --> E0
+F5 --> I0
+F6 --> I0
+G7 --> I0
+H4 --> I0
+I0 --> I1
+I0 --> I2
+I0 --> I3
+I1 --> I4
+I2 --> I4
+I3 --> I4
+I0 --> J0
+J8 --> K0
+
+classDef admin fill:#f7f0d8,stroke:#9a7b00,color:#3b2e00,stroke-width:1px;
+classDef api fill:#e8f1ff,stroke:#2b6de0,color:#102347,stroke-width:1px;
+classDef gateway fill:#e8f7ec,stroke:#2f855a,color:#123524,stroke-width:1px;
+classDef async fill:#fff4e5,stroke:#c77700,color:#4d2d00,stroke-width:1px;
+classDef data fill:#f3e8ff,stroke:#7c3aed,color:#2c1458,stroke-width:1px;
+classDef terminal fill:#eef2ff,stroke:#4f46e5,color:#1d1a5f,stroke-width:1px;
+classDef warn fill:#ffe4e6,stroke:#be123c,color:#4a1020,stroke-width:1px;
+classDef decision fill:#ffffff,stroke:#475569,color:#0f172a,stroke-width:2px;`;
+
+      const viewer = document.getElementById("viewer");
+      const loading = document.getElementById("loading");
+      const fitBtn = document.getElementById("fitBtn");
+      const zoomInBtn = document.getElementById("zoomInBtn");
+      const zoomOutBtn = document.getElementById("zoomOutBtn");
+      const resetBtn = document.getElementById("resetBtn");
+
+      let panZoomInstance = null;
+
+      function showError(message) {
+        viewer.innerHTML = `
+          <div class="error">
+            <div>
+              <div>${message}</div>
+              <div class="hint">This page depends on Mermaid and svg-pan-zoom loading successfully from the CDN.</div>
+            </div>
+          </div>
+        `;
+      }
+
+      function destroyPanZoom() {
+        if (panZoomInstance) {
+          panZoomInstance.destroy();
+          panZoomInstance = null;
+        }
+      }
+
+      function initPanZoom() {
+        destroyPanZoom();
+        const svg = viewer.querySelector("svg");
+        if (!svg || typeof svgPanZoom !== "function") {
+          return;
+        }
+
+        panZoomInstance = svgPanZoom(svg, {
+          zoomEnabled: true,
+          controlIconsEnabled: false,
+          fit: true,
+          center: true,
+          minZoom: 0.08,
+          maxZoom: 25,
+          zoomScaleSensitivity: 0.35,
+          dblClickZoomEnabled: false,
+          mouseWheelZoomEnabled: true,
+          preventMouseEventsDefault: true
+        });
+      }
+
+      async function renderDiagram() {
+        if (!window.mermaid) {
+          showError("Mermaid failed to load.");
+          return;
+        }
+
+        mermaid.initialize({
+          startOnLoad: false,
+          securityLevel: "loose",
+          flowchart: {
+            htmlLabels: true,
+            curve: "basis"
+          },
+          theme: "base",
+          themeVariables: {
+            background: "#fffdf8",
+            primaryColor: "#e8f1ff",
+            primaryTextColor: "#102347",
+            primaryBorderColor: "#2b6de0",
+            lineColor: "#475569",
+            secondaryColor: "#e8f7ec",
+            tertiaryColor: "#fff4e5",
+            clusterBkg: "#f8f4ec",
+            clusterBorder: "#c7b79a",
+            fontFamily: 'Georgia, "Iowan Old Style", "Palatino Linotype", serif'
+          }
+        });
+
+        try {
+          const rendered = await mermaid.render("hero-plus-pos-story-flow", diagramSource);
+          viewer.innerHTML = rendered.svg;
+          if (typeof rendered.bindFunctions === "function") {
+            rendered.bindFunctions(viewer);
+          }
+          initPanZoom();
+        } catch (error) {
+          console.error(error);
+          showError("Mermaid render failed.");
+        }
+      }
+
+      fitBtn.addEventListener("click", () => {
+        if (!panZoomInstance) return;
+        panZoomInstance.resize();
+        panZoomInstance.fit();
+        panZoomInstance.center();
+      });
+
+      zoomInBtn.addEventListener("click", () => {
+        if (!panZoomInstance) return;
+        panZoomInstance.zoomIn();
+      });
+
+      zoomOutBtn.addEventListener("click", () => {
+        if (!panZoomInstance) return;
+        panZoomInstance.zoomOut();
+      });
+
+      resetBtn.addEventListener("click", () => {
+        if (!panZoomInstance) return;
+        panZoomInstance.resetZoom();
+        panZoomInstance.center();
+        panZoomInstance.fit();
+      });
+
+      window.addEventListener("resize", () => {
+        if (!panZoomInstance) return;
+        panZoomInstance.resize();
+        panZoomInstance.fit();
+        panZoomInstance.center();
+      });
+
+      renderDiagram().finally(() => {
+        if (loading && loading.parentNode) {
+          loading.remove();
+        }
+      });
+    </script>
+  </body>
+</html>

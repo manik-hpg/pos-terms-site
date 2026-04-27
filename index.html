@@ -650,15 +650,16 @@
   <div class="wrap">
     <div class="hero" id="top">
       <h1 class="title">POS Terms and Flows</h1>
-      <p class="subtitle">Hero Plus + NomuPay + Sunmi. Plain language, visual guide.</p>
-      <p class="intro">This page introduces all key POS acronyms, what they mean, where they appear in the flow, and why they matter.</p>
+      <p class="subtitle">Hero Plus + Sunmi + NomuPay + Airwallex. One story from provisioning to settlement.</p>
+      <p class="intro">This guide follows a terminal from store assignment and Sunmi RKI through activation, gateway routing, card and wallet payments, voids, refunds, and batch close.</p>
       <div class="pill-row">
-        <span class="pill">Updated: Feb 2026</span>
-        <span class="pill">Scope: POS card-present + security + ops</span>
-        <span class="pill">Format: flows first, glossary after</span>
+        <span class="pill">Updated: April 27, 2026</span>
+        <span class="pill">Scope: provisioning + payments + after-sales + settlement</span>
+        <span class="pill">Format: story first, glossary after</span>
       </div>
       <nav>
-        <a href="#term-map" style="background: var(--accent); color: #000; font-weight: bold;">Term Map</a>
+        <a href="unified-flow.html" style="background: var(--accent); color: #000; font-weight: bold;">Story Flow</a>
+        <a href="#term-map">Term Map</a>
         <a href="#players">Players</a>
         <a href="#flows">Core Flows</a>
         <a href="#mermaid">Mermaid Map</a>
@@ -689,18 +690,19 @@
     <section id="featured-map" class="featured-section">
       <div class="featured-content">
         <div class="featured-text">
-          <h2 class="featured-title">Explore the Interactive Term Map</h2>
-          <p>Visualize how all POS terms connect. Click nodes to see relationships, drag to rearrange, and use fullscreen for the best experience.</p>
-          <a href="#term-map" class="featured-btn">Open Term Map</a>
+          <h2 class="featured-title">Start With the Full Story Flow</h2>
+          <p>Open the zoomable lifecycle diagram if you want the whole plot on one page: provisioning, Sunmi RKI, activation, routing, NomuPay, Airwallex, wallet QR, webhooks, refunds, voids, and settlement.</p>
+          <a href="unified-flow.html" class="featured-btn">Open Story Flow</a>
+          <p style="margin-top: 12px;">Need the glossary-style view instead? Jump to the <a href="#term-map">interactive term map</a>.</p>
         </div>
         <div class="featured-preview">
           <div class="preview-nodes">
-            <span style="border-color: #00f5ff;">Device JWT</span>
-            <span style="border-color: #8cff00;">DUKPT</span>
-            <span style="border-color: #ff5577;">EMV</span>
-            <span style="border-color: #ff8a00;">Purchase</span>
+            <span style="border-color: #00f5ff;">Store Setup</span>
+            <span style="border-color: #8cff00;">Sunmi RKI</span>
+            <span style="border-color: #ff5577;">Device JWT</span>
+            <span style="border-color: #ff8a00;">Routing</span>
             <span style="border-color: #ffdd44;">NomuPay</span>
-            <span style="border-color: #aa77ff;">PCI DSS</span>
+            <span style="border-color: #aa77ff;">Airwallex</span>
           </div>
         </div>
       </div>
@@ -708,33 +710,51 @@
 
     <section id="players">
       <h2 class="section-title">Meet the Players</h2>
-      <p class="section-note">Three systems work together: device, backend, and gateway.</p>
+      <p class="section-note">Five actors share the job: ops sets the stage, Sunmi provides the hardware, Hero Plus routes the work, and the acquirers finish the money movement.</p>
       <div class="grid-3">
         <div class="card">
-          <h3>Sunmi (Hardware)</h3>
-          <p>Physical POS terminal and device services.</p>
+          <h3>Merchant Ops (Setup)</h3>
+          <p>Creates the store, chooses acquirers, and assigns terminals.</p>
           <ul>
-            <li>Sunmi P3 terminal runs the POS app</li>
-            <li>Sunmi SDK provides device ID and capabilities</li>
-            <li>Sunmi Cloud provides KSN for DUKPT</li>
+            <li>Sets <code>store.pos_acquirer</code> and <code>store.pos_acquirer_routing</code></li>
+            <li>Creates the terminal record and links it to a store</li>
+            <li>Owns Store PIN rules and batch close access</li>
           </ul>
         </div>
         <div class="card">
-          <h3>Hero Plus (Our System)</h3>
-          <p>Authentication, API routing, storage, and notifications.</p>
+          <h3>Sunmi (Hardware + Cloud)</h3>
+          <p>Terminal hardware, SDK access, and RKI/MDM support.</p>
           <ul>
-            <li>POS APIs at /api/v1/pos/*</li>
-            <li>Device JWT auth + PIN token for protected features</li>
-            <li>Stores transactions in Purchase</li>
+            <li>Runs the POS app on the physical terminal</li>
+            <li>Provides device identity, EMV reader, NFC, and printer access</li>
+            <li>Handles RKI task execution and fleet monitoring</li>
           </ul>
         </div>
         <div class="card">
-          <h3>NomuPay (Gateway)</h3>
-          <p>Card-present payment processing.</p>
+          <h3>Hero Plus (Control Tower)</h3>
+          <p>Authentication, routing, persistence, webhooks, and realtime updates.</p>
           <ul>
-            <li>Processes EMV transactions</li>
-            <li>Returns approval or decline</li>
-            <li>Sends webhooks for status updates</li>
+            <li>Issues Device JWTs and PIN tokens</li>
+            <li>Resolves which acquirer should handle each payment</li>
+            <li>Stores transaction state in <code>Purchase</code> and broadcasts outcomes</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>NomuPay (Backend Card Rail)</h3>
+          <p>Backend-processed EMV card-present flow.</p>
+          <ul>
+            <li>Receives card-present payment requests from Hero Plus</li>
+            <li>Owns approval, reverse, refund, and increment APIs on its route</li>
+            <li>Sends signed webhook updates back to Hero Plus</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Airwallex (Intent + SDK + Wallet Rail)</h3>
+          <p>Payment intents, terminal SDK confirmation, wallet QR checkout, and follow-up webhooks.</p>
+          <ul>
+            <li>Creates terminal payment intents for card-present flows</li>
+            <li>Lets the Sunmi app confirm the payment on-device with the SDK</li>
+            <li>Also powers wallet QR flows and refund or cancel updates</li>
           </ul>
         </div>
       </div>
@@ -742,91 +762,89 @@
 
     <section id="flows">
       <h2 class="section-title">Core Flows</h2>
-      <p class="section-note">These are the three flows you should memorize.</p>
+      <p class="section-note">These are the three lifecycle beats to memorize: prepare the terminal, run the payment, then cleanly close or repair the outcome.</p>
 
       <div class="grid-2">
         <div class="flow">
-          <div class="step">Sync devices from Sunmi Cloud</div>
+          <div class="step">Create store routing and assign the terminal</div>
           <div class="arrow">↓</div>
-          <div class="step">Inject keys via Sunmi RKI</div>
+          <div class="step">Provision Sunmi RKI and inject keys</div>
           <div class="arrow">↓</div>
-          <div class="step">Assign store + set terminal active</div>
+          <div class="step">Activate terminal and issue Device JWT</div>
           <div class="arrow">↓</div>
-          <div class="step">Activation: ES256 signature</div>
+          <div class="step">Fetch runtime config and heartbeat</div>
           <div class="arrow">↓</div>
-          <div class="step">Device JWT issued (HS256)</div>
+          <div class="step">Terminal is ready for sale, refund, and settlement work</div>
         </div>
         <div class="flow">
-          <div class="step">Read card (EMV) and build TLV</div>
+          <div class="step">Cashier starts card or wallet payment</div>
           <div class="arrow">↓</div>
-          <div class="step">Encrypt card data using DUKPT</div>
+          <div class="step">Hero Plus resolves acquirer routing</div>
           <div class="arrow">↓</div>
-          <div class="step">POST /api/v1/pos/payments</div>
+          <div class="step">NomuPay backend flow or Airwallex intent + SDK flow</div>
           <div class="arrow">↓</div>
-          <div class="step">NomuPay POS API processes</div>
+          <div class="step">Webhook confirms status and Purchase is updated</div>
           <div class="arrow">↓</div>
-          <div class="step">Approval or decline + RRN (STAN stored locally)</div>
+          <div class="step">Action Cable pushes the result back to the terminal</div>
         </div>
       </div>
 
       <div class="flow" style="margin-top: 16px;">
-        <div class="step">Open sensitive feature</div>
+        <div class="step">Refresh or look up uncertain status</div>
         <div class="arrow">↓</div>
-        <div class="step">Check if PIN required</div>
+        <div class="step">Capture, reverse, refund, or increment as needed</div>
         <div class="arrow">↓</div>
-        <div class="step">Enter 4-digit store PIN</div>
+        <div class="step">Route follow-up action back to the responsible acquirer</div>
         <div class="arrow">↓</div>
-        <div class="step">Receive PIN token (5 min)</div>
+        <div class="step">Write final state to Purchase and notify the device</div>
         <div class="arrow">↓</div>
-        <div class="step">Access feature with Device JWT + PIN token</div>
+        <div class="step">Close batch and advance settlement counters</div>
       </div>
-      <div class="guide">Cause and effect: if a required step is missing, the flow stops with a clear error.</div>
+      <div class="guide">Cause and effect: if setup is incomplete, the story stops early; if status is uncertain, Hero Plus keeps polling until the ending is known.</div>
       <div class="callouts">
-        <div class="callout"><strong>No Device JWT</strong> → request rejected (401).</div>
-        <div class="callout"><strong>Missing PIN token</strong> → 401 “PIN authorization required”.</div>
-        <div class="callout"><strong>5 wrong PINs</strong> → 15-minute lockout.</div>
-        <div class="callout"><strong>Webhook delayed</strong> → polling fallback.</div>
+        <div class="callout"><strong>No RKI / key assignment</strong> → activation can pause until provisioning finishes.</div>
+        <div class="callout"><strong>No Device JWT</strong> → POS request rejected (401).</div>
+        <div class="callout"><strong>Missing PIN token</strong> → protected action blocked.</div>
+        <div class="callout"><strong>Webhook delayed</strong> → refresh and polling fallback take over.</div>
       </div>
     </section>
 
     <section id="mermaid">
       <h2 class="section-title">Mermaid Map (System Flow)</h2>
-      <p class="section-note">A big-picture flow in Mermaid so the logic is easy to scan and memorize.</p>
+      <p class="section-note">A compact story map for the whole lifecycle. The dedicated <a href="unified-flow.html">Story Flow page</a> has the full zoomable version with the responsible endpoints.</p>
       <div class="graph-wrap">
-        <div class="graph-title">POS Payment + Status Loop</div>
+        <div class="graph-title">Terminal Lifecycle Story</div>
         <pre class="mermaid">
-flowchart LR
-  subgraph Sunmi["Sunmi Terminal"]
-    A["Read EMV chip"]
-    B["DUKPT encrypt"]
-  end
-
-  subgraph Hero["Hero Plus"]
-    C["POST /api/v1/pos/payments"]
-    D["Purchase + STAN"]
-    G["Action Cable push"]
-  end
-
-  subgraph NomuPay["NomuPay Gateway"]
-    E["Approve / Decline"]
-    F["Webhook (JWS)"]
-  end
-
-  A --> B --> C --> E --> F --> D --> G
+flowchart TB
+  A["Admin: store config + terminal assignment"] --> B["Sunmi RKI: upload, assign, inject keys"]
+  B --> C["Activate terminal: POST /api/v1/pos/terminals/activate"]
+  C --> D["Hero Plus issues Device JWT + terminal config"]
+  D --> E{"Transaction type?"}
+  E -->|Card| F{"Routing engine"}
+  E -->|Wallet QR| G["POST /api/v1/pos/wallet_payments"]
+  F -->|NomuPay| H["POST /api/v1/pos/payments -> NomuPay"]
+  F -->|Airwallex| I["POST /api/v1/pos/payments -> payment intent"]
+  I --> J["Sunmi app confirms with Airwallex terminal SDK"]
+  H --> K["Webhook updates Purchase"]
+  J --> K
+  G --> K
+  K --> L["Action Cable + status endpoints update terminal"]
+  L --> M["Capture / reverse / refund / increment"]
+  M --> N["Settlement close batch"]
         </pre>
         <div class="legend">
-          <span>Chip data is read on-device</span>
-          <span>Encrypted data goes to Hero Plus</span>
-          <span>NomuPay decides, webhook confirms</span>
-          <span>Hero Plus pushes status to terminal</span>
+          <span>Ops and RKI happen before the terminal can sell</span>
+          <span>Hero Plus chooses the route for each payment</span>
+          <span>NomuPay and Airwallex finish on different rails</span>
+          <span>Every ending comes back through Purchase and terminal updates</span>
         </div>
       </div>
     </section>
 
     <section id="journey">
       <h2 class="section-title">Zero to Hero Path (Visual Learner Map)</h2>
-      <p class="section-note">Symbolism helps memory: passport = identity, shield = security, river = payments, ledger = records, lighthouse = status.</p>
-      <div class="guide">Guide voice: You are following one payment like a story. Each symbol is a memory hook for a group of terms.</div>
+      <p class="section-note">Memory hooks for the full story: stage = setup, locksmith = keys, passport = trust, crossroads = routing, echo = status and aftercare.</p>
+      <div class="guide">Guide voice: imagine a terminal as the main character. Before it can take money, it must be cast, equipped, trusted, routed, and finally reconciled.</div>
       <div class="journey">
         <div class="journey-rail">
           <span class="badge">Level 1</span>
@@ -849,9 +867,9 @@ flowchart LR
                 <line x1="8" y1="11" x2="16" y2="11"></line>
               </svg>
             </div>
-            <h4>Passport (Identity)</h4>
-            <p>Terminal activation proves a real device. ES256 + JWK create trust.</p>
-            <p class="meta">Terms: ES256, JWK, Device JWT</p>
+            <h4>Stage (Store Setup)</h4>
+            <p>The merchant decides which store owns the device and how routing should work before the terminal ever boots.</p>
+            <p class="meta">Terms: PosTerminal, store_id, pos_acquirer_routing</p>
           </div>
           <div class="journey-node">
             <div class="journey-icon" aria-hidden="true">
@@ -859,9 +877,9 @@ flowchart LR
                 <path d="M12 3l7 4v5c0 5-3.5 7.5-7 9-3.5-1.5-7-4-7-9V7l7-4z"></path>
               </svg>
             </div>
-            <h4>Shield (Access)</h4>
-            <p>Device JWT opens all POS APIs. PIN token unlocks sensitive actions.</p>
-            <p class="meta">Terms: JWT, PIN, HS256</p>
+            <h4>Locksmith (Keys)</h4>
+            <p>Sunmi RKI injects the keys that let the terminal safely encrypt and send card data.</p>
+            <p class="meta">Terms: Sunmi RKI, DUKPT, KSN</p>
           </div>
           <div class="journey-node">
             <div class="journey-icon" aria-hidden="true">
@@ -870,9 +888,9 @@ flowchart LR
                 <path d="M5 15c1.5-2 4-3 7-3s5.5 1 7 3"></path>
               </svg>
             </div>
-            <h4>River (Payment Flow)</h4>
-            <p>EMV TLV data flows through Hero Plus to NomuPay.</p>
-            <p class="meta">Terms: EMV, TLV, NomuPay</p>
+            <h4>Passport (Trust)</h4>
+            <p>Activation proves the device is real, then Hero Plus issues Device JWT and runtime config.</p>
+            <p class="meta">Terms: ES256, JWK, Device JWT</p>
           </div>
           <div class="journey-node">
             <div class="journey-icon" aria-hidden="true">
@@ -882,9 +900,9 @@ flowchart LR
                 <line x1="8" y1="13" x2="16" y2="13"></line>
               </svg>
             </div>
-            <h4>Ledger (Records)</h4>
-            <p>Purchase stores STAN, RRN, and nomupay_psp_ref for reconciliation.</p>
-            <p class="meta">Terms: Purchase, STAN, RRN</p>
+            <h4>Crossroads (Routing)</h4>
+            <p>Hero Plus chooses whether the next scene belongs to NomuPay, Airwallex card-present, or Airwallex wallet QR.</p>
+            <p class="meta">Terms: /api/v1/pos/payments, /api/v1/pos/wallet_payments, Airwallex</p>
           </div>
           <div class="journey-node">
             <div class="journey-icon" aria-hidden="true">
@@ -894,31 +912,31 @@ flowchart LR
                 <path d="M7 12c0-3 2-5 5-5"></path>
               </svg>
             </div>
-            <h4>Lighthouse (Status)</h4>
-            <p>Webhooks update status and Action Cable pushes results to the terminal.</p>
-            <p class="meta">Terms: Webhook, JWS, Action Cable</p>
+            <h4>Echo (Status + Aftercare)</h4>
+            <p>Webhooks, polling, refunds, voids, and batch close make sure the story ends with the terminal, the database, and the gateway in sync.</p>
+            <p class="meta">Terms: Webhook, Action Cable, Refund, Reverse</p>
           </div>
         </div>
         <div class="milestones">
           <div class="milestone">
-            <h4>Level 1: Identity</h4>
-            <p>You can explain how a terminal proves it is real using ES256 and JWK.</p>
+            <h4>Level 1: Setup</h4>
+            <p>You can explain store assignment, terminal ownership, and routing configuration.</p>
           </div>
           <div class="milestone">
-            <h4>Level 2: Access</h4>
-            <p>You can explain Device JWT vs PIN token and when each is required.</p>
+            <h4>Level 2: Keys</h4>
+            <p>You can explain why RKI and DUKPT must happen before payments.</p>
           </div>
           <div class="milestone">
-            <h4>Level 3: Payment</h4>
-            <p>You can describe EMV TLV data and how DUKPT encrypts it.</p>
+            <h4>Level 3: Trust</h4>
+            <p>You can explain activation, Device JWT, config fetch, and PIN-gated actions.</p>
           </div>
           <div class="milestone">
-            <h4>Level 4: Proof</h4>
-            <p>You can identify STAN, RRN, and nomupay_psp_ref in a transaction.</p>
+            <h4>Level 4: Routing</h4>
+            <p>You can describe how Hero Plus chooses NomuPay, Airwallex card, or Airwallex wallet.</p>
           </div>
           <div class="milestone">
-            <h4>Level 5: Status</h4>
-            <p>You can explain how webhooks update Purchase and notify the terminal.</p>
+            <h4>Level 5: Ending</h4>
+            <p>You can explain webhooks, recovery, refunds, voids, and settlement close.</p>
           </div>
         </div>
       </div>
@@ -926,55 +944,79 @@ flowchart LR
 
     <section id="story">
       <h2 class="section-title">Story: One Payment From Start to Finish</h2>
-      <p class="section-note">A simple narrative that ties the terms together. Read this once, then jump to any term you want to revise.</p>
-      <div class="guide">Narrator: Imagine this as a journey of a single payment, from “Hello, I am a real terminal” to “Here is your final status.”</div>
+      <p class="section-note">A simple narrative that ties the full lifecycle together. Read this once and the glossary becomes much easier to place.</p>
+      <div class="guide">Narrator: our main character is a Sunmi terminal. The plot starts before the first payment, because setup and key injection decide whether the rest of the story can even happen.</div>
       <div class="grid-2">
+        <div class="card wiki-entry" data-terms="PosTerminal,store_id,pos_acquirer_routing,StorePin">
+          <h3>1. The merchant casts the terminal</h3>
+          <p>An admin creates or updates the terminal record, links it to a store, chooses default gateway behavior, and sets which actions need a store PIN.</p>
+          <p class="meta">Key terms: PosTerminal, store_id, pos_acquirer_routing, StorePin</p>
+          <p class="example">Key endpoints: POST /admin/pos_terminals, PATCH /admin/pos_terminals/:id</p>
+          <details class="details">
+            <summary>Learn more</summary>
+            <p>This is where the store decides which acquirer is the default and which card schemes or methods should be routed elsewhere.</p>
+          </details>
+        </div>
+        <div class="card wiki-entry" data-terms="Sunmi RKI,DUKPT,KSN,KCV">
+          <h3>2. The locksmith loads the keys</h3>
+          <p>Provisioning kicks off Sunmi RKI so the terminal can safely encrypt payment data. Without key upload, assignment, and injection confirmation, the rest of the story stalls.</p>
+          <p class="meta">Key terms: Sunmi RKI, DUKPT, KSN, KCV</p>
+          <p class="example">Key endpoints: POST /admin/pos_terminals/:id/provision_rki, POST /admin/pos_terminals/:id/sync_rki</p>
+          <details class="details">
+            <summary>Learn more</summary>
+            <p>Behind the scenes, Hero Plus talks to Sunmi Cloud to upload keys, assign them to the device serial, and monitor task completion.</p>
+          </details>
+        </div>
         <div class="card wiki-entry" data-terms="Device JWT,ES256,JWK,HS256">
-          <h3>1. The terminal proves it is real</h3>
-          <p>The Sunmi device creates an ES256 signature during activation. Hero Plus verifies it and issues a Device JWT. This is the device’s “passport” for all POS APIs.</p>
+          <h3>3. The terminal earns its passport</h3>
+          <p>On first boot, the device activates with Hero Plus. The backend verifies the ES256 proof, stores device details, marks the terminal active, and returns a long-lived Device JWT.</p>
           <p class="meta">Key terms: ES256, JWK, Device JWT, HS256</p>
+          <p class="example">Key endpoints: POST /api/v1/pos/terminals/activate, GET /api/v1/pos/terminals/config, GET /api/v1/pos/terminals/heartbeat</p>
           <details class="details">
             <summary>Learn more</summary>
-            <p>Device JWTs are long-lived (90 days). When a token is within 7 days of expiry, Hero Plus returns an `X-Renewed-Token` header so the terminal can refresh it.</p>
+            <p>Once trusted, the terminal can fetch config, keep itself alive with heartbeat calls, and refresh tokens before expiry.</p>
           </details>
         </div>
-        <div class="card wiki-entry" data-terms="EMV,TLV,PAN,AID,TVR,TSI,CVM">
-          <h3>2. The card is read safely</h3>
-          <p>The terminal reads the chip (EMV) and builds TLV data. Sensitive card data never leaves the terminal unencrypted.</p>
-          <p class="meta">Key terms: EMV, TLV, PAN</p>
+        <div class="card wiki-entry" data-terms="PIN token,Device JWT,StorePin">
+          <h3>4. The terminal asks permission for sensitive work</h3>
+          <p>Some actions need more than a Device JWT. The cashier enters the store PIN, Hero Plus returns a short-lived PIN token, and only then can protected features continue.</p>
+          <p class="meta">Key terms: Device JWT, PIN token, StorePin</p>
+          <p class="example">Key endpoint: POST /api/v1/pos/auth/verify-pin</p>
+        </div>
+        <div class="card wiki-entry" data-terms="NomuPay,Airwallex,Purchase,STAN,RRN">
+          <h3>5. Hero Plus chooses the road</h3>
+          <p>When the cashier starts a payment, Hero Plus checks the store configuration and the request details to decide which acquirer owns the scene.</p>
+          <p class="meta">Key terms: NomuPay, Airwallex, Purchase, STAN, RRN</p>
+          <p class="example">Key endpoints: POST /api/v1/pos/payments, POST /api/v1/pos/wallet_payments</p>
           <details class="details">
             <summary>Learn more</summary>
-            <p>EMV tags like AID, TVR, and TSI are used for compliance and receipts. TLV is the packaging format for these tags.</p>
+            <p>Card-present traffic may go to NomuPay or Airwallex. Wallet QR traffic goes through the Airwallex online checkout path.</p>
           </details>
         </div>
-        <div class="card wiki-entry" data-terms="DUKPT,BDK,IPEK,KSN">
-          <h3>3. Encryption protects every payment</h3>
-          <p>DUKPT uses BDK + IPEK + KSN to create a unique key for each transaction. This prevents key reuse and replay.</p>
-          <p class="meta">Key terms: DUKPT, BDK, IPEK, KSN</p>
+        <div class="card wiki-entry" data-terms="NomuPay,Webhook,Action Cable,nomupay_psp_ref">
+          <h3>6. In the NomuPay chapter, Hero Plus drives</h3>
+          <p>For the NomuPay route, Hero Plus sends the backend payment request itself, records local state immediately, and later accepts the signed webhook that confirms the final outcome.</p>
+          <p class="meta">Key terms: NomuPay, Webhook, Action Cable, nomupay_psp_ref</p>
+          <p class="example">Key endpoints: POST /api/v1/pos/payments, POST /nomupay/webhooks</p>
           <details class="details">
             <summary>Learn more</summary>
-            <p>The KSN increments each transaction. This is how the gateway knows which key to derive.</p>
+            <p>This is the classic backend-driven card-present path: Hero Plus talks to the gateway, then Hero Plus pushes the result back to the terminal.</p>
           </details>
         </div>
-        <div class="card wiki-entry" data-terms="NomuPay,STAN,RRN,TID">
-          <h3>4. The gateway decides the outcome</h3>
-          <p>Hero Plus forwards encrypted data to NomuPay POS API. NomuPay returns approval or decline with an RRN; STAN is generated by Hero Plus.</p>
-          <p class="meta">Key terms: NomuPay, STAN, RRN, TID</p>
-          <p class="example">Example: STAN 000214, RRN 123456789012</p>
+        <div class="card wiki-entry" data-terms="Airwallex,APM,Webhook,Action Cable">
+          <h3>7. In the Airwallex chapter, the terminal performs on stage</h3>
+          <p>For Airwallex card-present, Hero Plus creates the payment intent, then the Sunmi app confirms card details on-device with the terminal SDK. For wallet QR, Hero Plus creates checkout and the customer completes the scan flow.</p>
+          <p class="meta">Key terms: Airwallex, APM, Webhook, Action Cable</p>
+          <p class="example">Key endpoints: POST /api/v1/pos/payments, POST /api/v1/pos/wallet_payments, POST /airwallex/webhooks</p>
         </div>
-        <div class="card wiki-entry" data-terms="Purchase,nomupay_psp_ref,store_id,pos_terminal_id">
-          <h3>5. We store and reconcile</h3>
-          <p>Hero Plus records the transaction in Purchase, linking the nomupay_psp_ref with store_id and pos_terminal_id for reporting.</p>
-          <p class="meta">Key terms: Purchase, nomupay_psp_ref, store_id</p>
-          <p class="example">Example: nomupay_psp_ref = pym-xxxxxxxxxxxxxxxxxxxx</p>
-        </div>
-        <div class="card wiki-entry" data-terms="Webhook,Webhooks,JWS,Action Cable">
-          <h3>6. The terminal learns the final status</h3>
-          <p>NomuPay sends a webhook. Hero Plus updates status and pushes it to the terminal via Action Cable, with polling as fallback.</p>
-          <p class="meta">Key terms: Webhook, JWS, Action Cable</p>
+        <div class="card wiki-entry" data-terms="Capture,Reverse,Refund,Increment,ResolveUncertainPosTransactionJob">
+          <h3>8. The ending is reconciled and archived</h3>
+          <p>If the payment is uncertain, Hero Plus refreshes or polls. If the merchant needs aftercare, follow-up actions go back to the responsible acquirer. Finally, settlement closes the batch.</p>
+          <p class="meta">Key terms: Capture, Reverse, Refund, Increment, ResolveUncertainPosTransactionJob</p>
+          <p class="example">Key endpoints: GET /api/v1/pos/payments/:id?refresh=true, POST /api/v1/pos/payments/:id/refund, POST /api/v1/pos/settlements/close_batch</p>
           <details class="details">
             <summary>Learn more</summary>
-            <p>Webhooks are signed (JWS). Hero Plus verifies signatures before updating records.</p>
+            <p>Voids, refunds, and increments are not separate stories. They are sequel scenes that reuse the same purchase record and the same routing decision.</p>
           </details>
         </div>
       </div>
@@ -982,33 +1024,45 @@ flowchart LR
 
     <section id="timeline">
       <h2 class="section-title">Swimlane Timeline (Who Does What)</h2>
-      <p class="section-note">Three lanes show responsibility: Terminal, Hero Plus, NomuPay.</p>
-      <div class="guide">Memory trick: if it happens on the device, it is Sunmi. If it stores or routes, it is Hero Plus. If it approves, it is NomuPay.</div>
+      <p class="section-note">Four lanes show responsibility: ops prepares the terminal, the device performs, Hero Plus orchestrates, and the acquirer rail finishes the transaction.</p>
+      <div class="guide">Memory trick: if it assigns or provisions, it is ops; if it reads cards or runs SDK steps, it is the terminal; if it routes or stores, it is Hero Plus; if it authorizes or confirms, it is the gateway rail.</div>
       <div class="swimlane">
+        <div class="lane">
+          <div class="lane-header">Ops / Admin</div>
+          <div class="lane-steps">
+            <div class="lane-step">Assign store + terminal</div>
+            <div class="lane-step">Set acquirer routing</div>
+            <div class="lane-step">Trigger or retry RKI</div>
+            <div class="lane-step">Close batch when needed</div>
+          </div>
+        </div>
         <div class="lane">
           <div class="lane-header">Terminal</div>
           <div class="lane-steps">
-            <div class="lane-step">Generate ES256 signature</div>
-            <div class="lane-step">Read EMV chip</div>
-            <div class="lane-step">Build TLV</div>
-            <div class="lane-step">Encrypt via DUKPT</div>
+            <div class="lane-step">Activate with ES256 proof or activation code</div>
+            <div class="lane-step">Fetch config + send heartbeat</div>
+            <div class="lane-step">Read chip / tap / display QR</div>
+            <div class="lane-step">Run Airwallex SDK confirm when routed there</div>
+            <div class="lane-step">Poll status if outcome is delayed</div>
           </div>
         </div>
         <div class="lane">
           <div class="lane-header">Hero Plus</div>
           <div class="lane-steps">
-            <div class="lane-step">Verify ES256 + issue Device JWT</div>
-            <div class="lane-step">POST /api/v1/pos/payments</div>
-            <div class="lane-step">Create Purchase + STAN</div>
-            <div class="lane-step">Receive webhook and update status</div>
+            <div class="lane-step">Verify activation + issue Device JWT</div>
+            <div class="lane-step">Resolve routing and create Purchase + STAN</div>
+            <div class="lane-step">Call NomuPay or create Airwallex intent / checkout</div>
+            <div class="lane-step">Verify webhooks and push Action Cable updates</div>
+            <div class="lane-step">Run refresh, refund, reverse, increment, settlement</div>
           </div>
         </div>
         <div class="lane">
-          <div class="lane-header">NomuPay</div>
+          <div class="lane-header">Acquirer Rail</div>
           <div class="lane-steps">
-            <div class="lane-step">Process card-present payment</div>
-            <div class="lane-step">Return approval/decline</div>
-            <div class="lane-step">Send webhook (JWS)</div>
+            <div class="lane-step">NomuPay authorizes backend card-present payments</div>
+            <div class="lane-step">Airwallex returns payment intents and wallet checkout</div>
+            <div class="lane-step">Airwallex terminal SDK confirms card-present on-device</div>
+            <div class="lane-step">Webhook events finalize status on both rails</div>
           </div>
         </div>
       </div>
@@ -1016,61 +1070,61 @@ flowchart LR
 
     <section id="modules">
       <h2 class="section-title">Modules (Categories) and What Each Plays</h2>
-      <p class="section-note">Think of the system as modules with clear roles. Each module owns a part of the lifecycle.</p>
-      <div class="guide">Narrator: If you forget a term, ask “Which module owns this?”</div>
+      <p class="section-note">Think of the system as modules with clear roles. Each module owns a part of the plot.</p>
+      <div class="guide">Narrator: if you forget a term, ask which chapter it belongs to: setup, trust, routing, execution, recovery, or settlement.</div>
       <div class="grid-3">
         <div class="card">
-          <h3>Device Module (Sunmi)</h3>
-          <p>Role: hardware + device identity.</p>
+          <h3>Assignment Module</h3>
+          <p>Role: place the terminal inside the correct store and merchant context.</p>
           <ul>
-            <li>Provides device ID and capabilities via SDK</li>
-            <li>Holds EMV reader and NFC hardware</li>
-            <li>Supplies KSN for DUKPT keying</li>
+            <li>Owns store linkage and terminal ownership</li>
+            <li>Defines acquirer defaults and exceptions</li>
+            <li>Creates Store PIN protection when required</li>
           </ul>
         </div>
         <div class="card">
-          <h3>Security Module (Auth)</h3>
-          <p>Role: proves the terminal is trusted.</p>
+          <h3>Trust Module</h3>
+          <p>Role: prove the terminal is trusted and ready to touch payment data.</p>
           <ul>
-            <li>Activation uses ES256 signatures</li>
+            <li>Activation uses ES256 signatures or activation codes</li>
             <li>Device JWT authenticates all POS APIs</li>
-            <li>PIN token unlocks sensitive features</li>
+            <li>PIN token unlocks protected operational features</li>
           </ul>
         </div>
         <div class="card">
-          <h3>Payments Module (Gateway)</h3>
-          <p>Role: processes card-present transactions.</p>
+          <h3>Provisioning Module</h3>
+          <p>Role: load and monitor the cryptographic keys that make payments possible.</p>
           <ul>
-            <li>EMV data is packaged as TLV</li>
-            <li>Card data is DUKPT-encrypted</li>
-            <li>NomuPay returns approval or decline</li>
+            <li>Uploads RKI payloads and assigns them to devices</li>
+            <li>Tracks injection status and retries failures</li>
+            <li>Feeds DUKPT key material into runtime payment flows</li>
           </ul>
         </div>
         <div class="card">
-          <h3>Data Module (Records)</h3>
-          <p>Role: store and reconcile transactions.</p>
+          <h3>Routing Module</h3>
+          <p>Role: decide which rail should handle the payment.</p>
           <ul>
-            <li>Purchase holds the transaction state</li>
-            <li>STAN and RRN identify payments</li>
-            <li>nomupay_psp_ref ties to webhooks</li>
+            <li>Chooses NomuPay or Airwallex for card-present</li>
+            <li>Separates wallet QR into the Airwallex online checkout path</li>
+            <li>Reuses acquirer choice for refunds, voids, and increments</li>
           </ul>
         </div>
         <div class="card">
-          <h3>Ops Module (Monitoring)</h3>
-          <p>Role: keep terminals healthy and visible.</p>
+          <h3>Execution Module</h3>
+          <p>Role: run the live payment and write the truth down once it finishes.</p>
           <ul>
-            <li>Sunmi MDM checks online status</li>
-            <li>Remote control for troubleshooting</li>
-            <li>Location tracking for asset safety</li>
+            <li>Reads EMV or wallet inputs from the terminal</li>
+            <li>Creates Purchase records, STAN, and gateway references</li>
+            <li>Updates final state after gateway or webhook confirmation</li>
           </ul>
         </div>
         <div class="card">
-          <h3>Notification Module (Realtime)</h3>
-          <p>Role: push outcomes quickly to the terminal.</p>
+          <h3>Recovery + Settlement Module</h3>
+          <p>Role: repair uncertainty, support follow-up actions, and close the day.</p>
           <ul>
-            <li>NomuPay webhooks update status</li>
-            <li>Action Cable pushes to terminal</li>
-            <li>Polling is the fallback path</li>
+            <li>Refresh, lookup, and polling repair unknown outcomes</li>
+            <li>Capture, reverse, refund, and increment reuse the stored route</li>
+            <li>Settlement closes the batch and advances counters</li>
           </ul>
         </div>
       </div>
@@ -1081,45 +1135,45 @@ flowchart LR
       <p class="section-note">Grouping by purpose helps memory. Each group answers a different question.</p>
       <div class="grid-3">
         <div class="card">
-          <h3>Identity: “Who is this terminal?”</h3>
+          <h3>Setup: “Whose terminal is this?”</h3>
           <ul>
-            <li>ES256, JWK, Device JWT</li>
-            <li>terminal_id, TID</li>
+            <li>PosTerminal, store_id, terminal_id</li>
+            <li>pos_acquirer_routing, payment_config</li>
           </ul>
         </div>
         <div class="card">
-          <h3>Protection: “How is data safe?”</h3>
+          <h3>Preparation: “Can it safely accept payments?”</h3>
           <ul>
-            <li>DUKPT, BDK, IPEK, KSN</li>
+            <li>Sunmi RKI, DUKPT, KSN, KCV</li>
             <li>P2PE, PCI DSS, TLS</li>
           </ul>
         </div>
         <div class="card">
-          <h3>Processing: “Who decides approval?”</h3>
+          <h3>Trust: “Can it enter the system?”</h3>
           <ul>
-            <li>EMV, TLV, CVM</li>
-            <li>NomuPay POS API</li>
+            <li>ES256, JWK, Device JWT</li>
+            <li>PIN token, pin_required_features</li>
           </ul>
         </div>
         <div class="card">
-          <h3>Proof: “How do we reconcile?”</h3>
+          <h3>Routing: “Which rail owns this payment?”</h3>
           <ul>
-            <li>STAN, RRN</li>
-            <li>Purchase, nomupay_psp_ref</li>
+            <li>NomuPay, Airwallex</li>
+            <li>/api/v1/pos/payments, /api/v1/pos/wallet_payments</li>
           </ul>
         </div>
         <div class="card">
-          <h3>Operations: “How do we see status?”</h3>
+          <h3>Proof: “How do we know what happened?”</h3>
           <ul>
-            <li>Webhook, JWS</li>
-            <li>Action Cable, polling</li>
+            <li>Purchase, STAN, RRN, nomupay_psp_ref</li>
+            <li>Webhook, Action Cable, refresh, polling</li>
           </ul>
         </div>
         <div class="card">
-          <h3>Access: “Who can do what?”</h3>
+          <h3>Aftercare: “How do we change the ending?”</h3>
           <ul>
-            <li>Device JWT, PIN token</li>
-            <li>pin_required_features</li>
+            <li>Capture, Reverse, Refund, Increment</li>
+            <li>Settlement close batch</li>
           </ul>
         </div>
       </div>
@@ -1128,36 +1182,36 @@ flowchart LR
     <section id="relations">
       <h2 class="section-title">How the Modules Relate</h2>
       <p class="section-note">This is the “big picture” relationship map. Read top to bottom.</p>
-      <div class="guide">Narrator: Follow the arrows. Each arrow is a responsibility handoff.</div>
+      <div class="guide">Narrator: follow the handoffs. Each arrow is the moment when one actor finishes a scene and passes control to the next.</div>
       <div class="flow">
-        <div class="step">Device Module identifies the terminal (Sunmi SDK + serial)</div>
+        <div class="step">Assignment module places the terminal in a store and defines routing rules</div>
         <div class="arrow">↓</div>
-        <div class="step">Security Module activates and issues Device JWT (ES256 → HS256)</div>
+        <div class="step">Provisioning module injects RKI keys so encrypted card data can exist</div>
         <div class="arrow">↓</div>
-        <div class="step">Payments Module sends EMV TLV + DUKPT encrypted data</div>
+        <div class="step">Trust module activates the device and issues Device JWT / PIN token access</div>
         <div class="arrow">↓</div>
-        <div class="step">NomuPay processes and returns response (approval/decline)</div>
+        <div class="step">Routing module chooses NomuPay, Airwallex card-present, or Airwallex wallet QR</div>
         <div class="arrow">↓</div>
-        <div class="step">Data Module stores Purchase + STAN + RRN</div>
+        <div class="step">Execution module stores Purchase + STAN + gateway references</div>
         <div class="arrow">↓</div>
-        <div class="step">Notification Module updates the terminal (webhook → Action Cable)</div>
+        <div class="step">Recovery module refreshes, refunds, voids, or settles based on the final state</div>
       </div>
       <div class="grid-2" style="margin-top: 16px;">
         <div class="card">
-          <h3>Security ↔ Payments</h3>
-          <p>Device JWT must be valid before any payment API is accepted.</p>
+          <h3>Setup ↔ Provisioning</h3>
+          <p>The store and terminal record must exist before Sunmi RKI can safely bind keys to the right device.</p>
         </div>
         <div class="card">
-          <h3>Data ↔ Notifications</h3>
-          <p>Status updates are always written to Purchase before the terminal is notified.</p>
+          <h3>Trust ↔ Execution</h3>
+          <p>Device JWT gates all runtime calls, and PIN tokens guard sensitive actions like settlement or refunds.</p>
         </div>
         <div class="card">
-          <h3>Ops ↔ Device</h3>
-          <p>Sunmi MDM watches health and can remote-control devices if issues appear.</p>
+          <h3>Routing ↔ Data</h3>
+          <p>The chosen acquirer is stored on the purchase so every sequel action goes back to the same rail.</p>
         </div>
         <div class="card">
-          <h3>Payments ↔ Data</h3>
-          <p>STAN/RRN/nomupay_psp_ref connect gateway results to database records.</p>
+          <h3>Webhooks ↔ Terminal UX</h3>
+          <p>Hero Plus writes the purchase state first, then Action Cable or polling carries that truth back to the device UI.</p>
         </div>
       </div>
     </section>
@@ -1167,7 +1221,10 @@ flowchart LR
       <p class="section-note">Short stories that explain system behavior under stress. These are accurate to our POS spec.</p>
       <div class="callouts">
         <div class="callout">
-          <p><strong>Timeout during payment</strong>: If NomuPay times out, Hero Plus stores the transaction as not_started and runs a background inquiry job to resolve status.</p>
+          <p><strong>Activation arrives before RKI is ready</strong>: Hero Plus can pause activation and retry provisioning instead of letting an unprepared terminal go live.</p>
+        </div>
+        <div class="callout">
+          <p><strong>Gateway timeout</strong>: Hero Plus keeps the purchase recoverable and schedules refresh or inquiry work until the real outcome is known.</p>
         </div>
         <div class="callout">
           <p><strong>PIN failures</strong>: After 5 wrong PIN attempts within 15 minutes, the store PIN is locked for 15 minutes.</p>
@@ -1176,10 +1233,10 @@ flowchart LR
           <p><strong>Missing PIN token</strong>: Protected features return a 401 with “PIN authorization required”.</p>
         </div>
         <div class="callout">
-          <p><strong>Webhook delay</strong>: The terminal polls the status endpoint if a webhook is slow or missing.</p>
+          <p><strong>Webhook delay</strong>: The terminal polls a status endpoint or refreshes the purchase if the signed callback is slow or missing.</p>
         </div>
         <div class="callout">
-          <p><strong>Terminal locked</strong>: If PosTerminal status is not active, the backend blocks requests and the terminal shows a locked screen.</p>
+          <p><strong>Void vs refund</strong>: A still-open authorization should reverse; a captured payment should refund. The purchase route decides which service object handles it.</p>
         </div>
       </div>
     </section>
@@ -1191,41 +1248,46 @@ flowchart LR
 
       <div class="graph-wrap">
         <div class="graph-title">System Graph: Data and Status Flow</div>
-        <svg class="graph-svg graph-system" viewBox="0 0 980 260" width="100%" height="260" role="img" aria-label="System graph">
+        <svg class="graph-svg graph-system" viewBox="0 0 980 320" width="100%" height="320" role="img" aria-label="System graph">
           <defs>
             <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
               <path d="M0,0 L10,3 L0,6 Z" fill="#c9703e"></path>
             </marker>
           </defs>
-          <rect x="20" y="40" width="170" height="60" rx="10" fill="#fff" stroke="#1c2431" stroke-width="2"></rect>
-          <text x="105" y="75" text-anchor="middle" font-size="14">Sunmi Terminal</text>
-          <rect x="260" y="40" width="200" height="60" rx="10" fill="#fff" stroke="#1c2431" stroke-width="2"></rect>
-          <text x="360" y="75" text-anchor="middle" font-size="14">Hero Plus POS API</text>
-          <rect x="540" y="40" width="180" height="60" rx="10" fill="#fff" stroke="#1c2431" stroke-width="2"></rect>
-          <text x="630" y="75" text-anchor="middle" font-size="14">NomuPay Gateway</text>
-          <rect x="780" y="40" width="180" height="60" rx="10" fill="#fff" stroke="#1c2431" stroke-width="2"></rect>
-          <text x="870" y="75" text-anchor="middle" font-size="14">Webhook Status</text>
+          <rect x="20" y="120" width="170" height="60" rx="10" fill="#fff" stroke="#1c2431" stroke-width="2"></rect>
+          <text x="105" y="155" text-anchor="middle" font-size="14">Sunmi Terminal</text>
+          <rect x="250" y="40" width="210" height="60" rx="10" fill="#fff" stroke="#1c2431" stroke-width="2"></rect>
+          <text x="355" y="75" text-anchor="middle" font-size="14">Admin Setup + RKI</text>
+          <rect x="250" y="120" width="210" height="60" rx="10" fill="#fff" stroke="#1c2431" stroke-width="2"></rect>
+          <text x="355" y="155" text-anchor="middle" font-size="14">Hero Plus Routing + POS API</text>
+          <rect x="520" y="40" width="180" height="60" rx="10" fill="#fff" stroke="#1c2431" stroke-width="2"></rect>
+          <text x="610" y="75" text-anchor="middle" font-size="14">NomuPay Rail</text>
+          <rect x="520" y="120" width="180" height="60" rx="10" fill="#fff" stroke="#1c2431" stroke-width="2"></rect>
+          <text x="610" y="155" text-anchor="middle" font-size="14">Airwallex Rail</text>
+          <rect x="760" y="40" width="180" height="60" rx="10" fill="#fff" stroke="#1c2431" stroke-width="2"></rect>
+          <text x="850" y="75" text-anchor="middle" font-size="14">Webhooks</text>
+          <rect x="250" y="230" width="210" height="60" rx="10" fill="#fff" stroke="#1c2431" stroke-width="2"></rect>
+          <text x="355" y="265" text-anchor="middle" font-size="14">Purchase + STAN + Status</text>
+          <rect x="520" y="230" width="180" height="60" rx="10" fill="#fff" stroke="#1c2431" stroke-width="2"></rect>
+          <text x="610" y="265" text-anchor="middle" font-size="14">Action Cable / Polling</text>
 
-          <rect x="260" y="150" width="200" height="60" rx="10" fill="#fff" stroke="#1c2431" stroke-width="2"></rect>
-          <text x="360" y="185" text-anchor="middle" font-size="14">Purchase (DB)</text>
-          <rect x="540" y="150" width="180" height="60" rx="10" fill="#fff" stroke="#1c2431" stroke-width="2"></rect>
-          <text x="630" y="185" text-anchor="middle" font-size="14">Action Cable</text>
-
-          <line x1="190" y1="70" x2="260" y2="70" stroke="#c9703e" stroke-width="3" marker-end="url(#arrow)"></line>
-          <line x1="460" y1="70" x2="540" y2="70" stroke="#c9703e" stroke-width="3" marker-end="url(#arrow)"></line>
-          <line x1="720" y1="70" x2="780" y2="70" stroke="#c9703e" stroke-width="3" marker-end="url(#arrow)"></line>
-
-          <line x1="360" y1="100" x2="360" y2="150" stroke="#c9703e" stroke-width="3" marker-end="url(#arrow)"></line>
-          <line x1="870" y1="100" x2="870" y2="210" stroke="#c9703e" stroke-width="3" marker-end="url(#arrow)"></line>
-          <line x1="720" y1="180" x2="780" y2="180" stroke="#c9703e" stroke-width="3" marker-end="url(#arrow)"></line>
-          <line x1="540" y1="180" x2="460" y2="180" stroke="#c9703e" stroke-width="3" marker-end="url(#arrow)"></line>
-          <line x1="260" y1="180" x2="190" y2="180" stroke="#c9703e" stroke-width="3" marker-end="url(#arrow)"></line>
-          <text x="90" y="200" font-size="12">Terminal gets updates</text>
+          <line x1="190" y1="150" x2="250" y2="150" stroke="#c9703e" stroke-width="3" marker-end="url(#arrow)"></line>
+          <line x1="355" y1="100" x2="355" y2="120" stroke="#c9703e" stroke-width="3" marker-end="url(#arrow)"></line>
+          <line x1="460" y1="135" x2="520" y2="75" stroke="#c9703e" stroke-width="3" marker-end="url(#arrow)"></line>
+          <line x1="460" y1="150" x2="520" y2="150" stroke="#c9703e" stroke-width="3" marker-end="url(#arrow)"></line>
+          <line x1="700" y1="75" x2="760" y2="75" stroke="#c9703e" stroke-width="3" marker-end="url(#arrow)"></line>
+          <line x1="700" y1="150" x2="760" y2="75" stroke="#c9703e" stroke-width="3" marker-end="url(#arrow)"></line>
+          <line x1="850" y1="100" x2="850" y2="200" stroke="#c9703e" stroke-width="3"></line>
+          <line x1="850" y1="200" x2="460" y2="260" stroke="#c9703e" stroke-width="3" marker-end="url(#arrow)"></line>
+          <line x1="460" y1="260" x2="520" y2="260" stroke="#c9703e" stroke-width="3" marker-end="url(#arrow)"></line>
+          <line x1="520" y1="260" x2="190" y2="180" stroke="#c9703e" stroke-width="3" marker-end="url(#arrow)"></line>
+          <text x="48" y="205" font-size="12">Terminal receives the ending</text>
         </svg>
         <div class="legend">
-          <span>EMV + DUKPT data → API</span>
-          <span>NomuPay → webhook</span>
-          <span>DB updated before push</span>
+          <span>Admin setup and RKI happen first</span>
+          <span>Hero Plus chooses NomuPay or Airwallex</span>
+          <span>Both rails come back through webhook state</span>
+          <span>Terminal sees the result via push or polling</span>
         </div>
       </div>
 
@@ -1586,8 +1648,8 @@ flowchart LR
           },
           'JWS': {
             full: 'JSON Web Signature',
-            description: 'Signed JSON content used to verify webhook authenticity from NomuPay.',
-            usage: 'NomuPay signs webhook payloads; Hero Plus verifies before processing.',
+            description: 'Signed JSON content used to verify webhook authenticity from external payment systems.',
+            usage: 'Hero Plus verifies signed webhook payloads before updating local transaction state.',
             example: 'Webhook payload with detached or attached signature'
           },
           'HMAC': {
@@ -1714,19 +1776,19 @@ flowchart LR
             full: 'Retrieval Reference Number',
             description: 'Reference number assigned by acquirer/gateway for transaction lookup.',
             usage: 'Used for reconciliation, chargebacks, and support inquiries.',
-            example: '12-character alphanumeric from NomuPay'
+            example: '12-character alphanumeric from the responsible gateway'
           },
           'TID': {
             full: 'Terminal ID',
-            description: 'NomuPay-assigned 14-digit identifier for the terminal.',
-            usage: 'Required in all payment requests to identify the terminal to NomuPay.',
+            description: 'Gateway-side terminal identifier used when a card rail requires explicit terminal mapping.',
+            usage: 'Used in gateway requests and reporting on the rail that owns the payment.',
             example: '12345678901234'
           },
           'Purchase': {
             full: 'Purchase Record',
             description: 'Hero Plus database record storing transaction details and state.',
-            usage: 'Created for each payment attempt, updated via webhooks.',
-            example: 'Stores amount, status, STAN, RRN, nomupay_psp_ref'
+            usage: 'Created for each payment attempt, then updated via gateway responses, webhooks, refresh, or polling.',
+            example: 'Stores amount, status, STAN, RRN, and acquirer references'
           },
           'nomupay_psp_ref': {
             full: 'NomuPay PSP Reference',
@@ -1736,9 +1798,9 @@ flowchart LR
           },
           'Webhook': {
             full: 'Webhook Notification',
-            description: 'HTTP callback from NomuPay to Hero Plus with transaction status updates.',
-            usage: 'Signed with JWS; updates Purchase record and triggers Action Cable push.',
-            example: 'POST /nomupay/webhooks with JWS-signed payload'
+            description: 'HTTP callback from a payment rail to Hero Plus with transaction status updates.',
+            usage: 'Signed or authenticated by the provider; updates Purchase record and triggers realtime terminal updates.',
+            example: 'POST /nomupay/webhooks or POST /airwallex/webhooks'
           },
           'NFC': {
             full: 'Near Field Communication',
@@ -1766,9 +1828,15 @@ flowchart LR
           },
           'NomuPay': {
             full: 'NomuPay Payment Gateway',
-            description: 'Card-present payment processor handling EMV transactions.',
-            usage: 'Receives encrypted card data, returns approval/decline.',
-            example: 'POS API endpoint at NomuPay processes transactions'
+            description: 'Backend-driven card-present gateway rail used for some POS transactions.',
+            usage: 'Hero Plus sends the payment server-to-server, then accepts webhook confirmations.',
+            example: 'Hero Plus posts card-present payment data to NomuPay and stores the returned reference'
+          },
+          'Airwallex': {
+            full: 'Airwallex Payment Platform',
+            description: 'Provider used for POS payment intents, wallet checkout, and separate payout flows.',
+            usage: 'Hero Plus creates intents or checkout sessions, then the terminal SDK or webhook completes the story.',
+            example: 'Hero Plus creates an Airwallex payment intent and the Sunmi app confirms it on-device'
           },
           'Sunmi': {
             full: 'Sunmi Device Platform',
@@ -1778,8 +1846,8 @@ flowchart LR
           },
           'Hero Plus': {
             full: 'Hero Plus Platform',
-            description: 'Our backend system handling authentication, API routing, and storage.',
-            usage: 'Middleware between terminal and payment gateway.',
+            description: 'Our backend system handling authentication, routing, storage, webhooks, and recovery.',
+            usage: 'Control tower between terminal, admin setup, and payment rails.',
             example: 'Rails application hosted on AWS'
           },
           'terminal_id': {
@@ -1877,6 +1945,7 @@ flowchart LR
             { id: 'TID', category: 'Payments', importance: 2 },
             { id: 'Purchase', category: 'Payments', importance: 3 },
             { id: 'nomupay_psp_ref', category: 'Payments', importance: 2 },
+            { id: 'payment_intent_id', category: 'Payments', importance: 2 },
             { id: 'Webhook', category: 'Payments', importance: 3 },
             { id: 'NFC', category: 'Payments', importance: 1 },
             { id: 'APM', category: 'Payments', importance: 1 },
@@ -1885,8 +1954,10 @@ flowchart LR
             { id: 'POS API', category: 'Platform', importance: 3 },
             { id: 'Action Cable', category: 'Platform', importance: 2 },
             { id: 'NomuPay', category: 'Platform', importance: 3 },
+            { id: 'Airwallex', category: 'Platform', importance: 3 },
             { id: 'Sunmi', category: 'Platform', importance: 3 },
             { id: 'Hero Plus', category: 'Platform', importance: 3 },
+            { id: 'pos_acquirer_routing', category: 'Platform', importance: 2 },
             { id: 'terminal_id', category: 'Platform', importance: 2 },
             { id: 'SDK', category: 'Platform', importance: 1 },
             { id: 'MDM', category: 'Platform', importance: 1 },
@@ -1943,6 +2014,7 @@ flowchart LR
             { source: 'STAN', target: 'RRN', strength: 2 },
             { source: 'STAN', target: 'Purchase', strength: 3 },
             { source: 'STAN', target: 'nomupay_psp_ref', strength: 2 },
+            { source: 'Purchase', target: 'payment_intent_id', strength: 2 },
             { source: 'RRN', target: 'NomuPay', strength: 2 },
             { source: 'TID', target: 'NomuPay', strength: 2 },
             { source: 'TID', target: 'terminal_id', strength: 1 },
@@ -1950,13 +2022,20 @@ flowchart LR
             { source: 'Webhook', target: 'Purchase', strength: 3 },
             { source: 'Webhook', target: 'Action Cable', strength: 2 },
             { source: 'Webhook', target: 'NomuPay', strength: 2 },
+            { source: 'Webhook', target: 'Airwallex', strength: 2 },
             { source: 'nomupay_psp_ref', target: 'NomuPay', strength: 2 },
+            { source: 'payment_intent_id', target: 'Airwallex', strength: 2 },
             { source: 'APM', target: 'NFC', strength: 1 },
+            { source: 'APM', target: 'Airwallex', strength: 1 },
 
             // Platform relationships
             { source: 'POS API', target: 'Hero Plus', strength: 3 },
             { source: 'Action Cable', target: 'Hero Plus', strength: 2 },
             { source: 'NomuPay', target: 'Hero Plus', strength: 3 },
+            { source: 'Airwallex', target: 'Hero Plus', strength: 3 },
+            { source: 'pos_acquirer_routing', target: 'Hero Plus', strength: 2 },
+            { source: 'pos_acquirer_routing', target: 'NomuPay', strength: 1 },
+            { source: 'pos_acquirer_routing', target: 'Airwallex', strength: 1 },
             { source: 'Sunmi', target: 'terminal_id', strength: 2 },
             { source: 'Sunmi', target: 'SDK', strength: 2 },
             { source: 'Sunmi', target: 'MDM', strength: 1 },
@@ -2412,8 +2491,8 @@ flowchart LR
         </div>
         <div class="card wiki-entry" data-terms="Webhook,Webhooks,JWS,Action Cable">
           <h3>Webhooks (JWS)</h3>
-          <p><strong>What it is:</strong> Signed callbacks from NomuPay to confirm status.</p>
-          <p><strong>Where it fits:</strong> /nomupay/webhooks updates the transaction state.</p>
+          <p><strong>What it is:</strong> Signed callbacks from payment rails to confirm status.</p>
+          <p><strong>Where it fits:</strong> /nomupay/webhooks and /airwallex/webhooks update the transaction state.</p>
           <p><strong>Why it matters:</strong> Real-time updates reduce uncertainty at the terminal.</p>
           <p class="meta">Related: JWS, Action Cable</p>
         </div>
@@ -2449,7 +2528,7 @@ flowchart LR
         </details>
         <details class="details card">
           <summary>How do we update status in real time?</summary>
-          <p>NomuPay webhook updates Purchase, then Action Cable pushes to terminal.</p>
+          <p>NomuPay or Airwallex webhook updates Purchase, then Action Cable pushes to terminal.</p>
         </details>
         <details class="details card">
           <summary>What happens after 5 wrong PIN attempts?</summary>
@@ -2478,7 +2557,7 @@ flowchart LR
         <div class="term"><h4>PIN block</h4><p>Encrypted PIN data sent to the gateway.</p><div class="tags"><span class="tag">Security</span></div></div>
         <div class="term"><h4>STAN</h4><p>System Trace Audit Number. 6-digit trace per terminal per day.</p><div class="tags"><span class="tag">Payments</span></div></div>
         <div class="term"><h4>RRN</h4><p>Retrieval Reference Number. Acquirer reference for reconciliation.</p><div class="tags"><span class="tag">Payments</span></div></div>
-        <div class="term"><h4>TID</h4><p>Terminal ID. NomuPay terminal identifier (14 digits).</p><div class="tags"><span class="tag">Payments</span></div></div>
+        <div class="term"><h4>TID</h4><p>Terminal ID. Gateway terminal identifier used by the selected card rail.</p><div class="tags"><span class="tag">Payments</span></div></div>
         <div class="term"><h4>APM</h4><p>Alternative Payment Method. Wallets or QR payments.</p><div class="tags"><span class="tag">Wallets</span></div></div>
         <div class="term"><h4>NFC</h4><p>Near Field Communication. Contactless tap interface.</p><div class="tags"><span class="tag">Contactless</span></div></div>
         <div class="term"><h4>QR</h4><p>Quick Response. Two-dimensional code for wallet payments.</p><div class="tags"><span class="tag">Wallets</span></div></div>
@@ -2517,7 +2596,7 @@ flowchart LR
         </div>
         <div class="term">
           <h4>TID</h4>
-          <p>NomuPay Terminal ID (14 digits). Required by the gateway.</p>
+          <p>Gateway terminal identifier. Often the NomuPay-side TID when that route is selected.</p>
           <p class="example">Example: 12345678901234</p>
           <div class="tags"><span class="tag">Payments</span></div>
         </div>
@@ -2535,9 +2614,15 @@ flowchart LR
         </div>
         <div class="term">
           <h4>nomupay_psp_ref</h4>
-          <p>NomuPay transaction reference. Used for webhook idempotency.</p>
+          <p>NomuPay transaction reference. Used when the NomuPay rail owns the payment.</p>
           <p class="example">Example: pym-xxxxxxxxxxxxxxxxxxxx</p>
           <div class="tags"><span class="tag">Webhooks</span></div>
+        </div>
+        <div class="term">
+          <h4>payment_intent_id</h4>
+          <p>Airwallex terminal payment intent reference. Used when the Airwallex card-present route is selected.</p>
+          <p class="example">Example: int_hk7m7k3w3z0abc123</p>
+          <div class="tags"><span class="tag">Payments</span><span class="tag">Airwallex</span></div>
         </div>
         <div class="term">
           <h4>store_id</h4>
@@ -2574,7 +2659,7 @@ flowchart LR
         </div>
         <div class="term">
           <h4>JWS</h4>
-          <p>JSON Web Signature. Used to verify NomuPay webhooks.</p>
+          <p>JSON Web Signature. Used to verify signed gateway webhooks.</p>
           <div class="tags"><span class="tag">Webhooks</span></div>
         </div>
         <div class="term">
@@ -2646,65 +2731,74 @@ flowchart LR
 
     <section id="platforms">
       <h2 class="section-title">Platform-Specific Terms</h2>
-      <p class="section-note">Terms tied to Sunmi and NomuPay.</p>
+      <p class="section-note">Terms tied to Sunmi, NomuPay, and Airwallex.</p>
       <div class="glossary">
         <div class="term"><h4>Sunmi SDK</h4><p>Android SDK for device ID and hardware integration.</p><div class="tags"><span class="tag">Sunmi</span></div></div>
         <div class="term"><h4>Sunmi Cloud</h4><p>Device registry + KSN metadata source.</p><div class="tags"><span class="tag">Sunmi</span></div></div>
         <div class="term"><h4>Sunmi RKI</h4><p>Remote Key Injection service for payment keys.</p><div class="tags"><span class="tag">Sunmi</span></div></div>
         <div class="term"><h4>Sunmi MDM OpenAPI</h4><p>Online status, remote control, location.</p><div class="tags"><span class="tag">Sunmi</span></div></div>
         <div class="term"><h4>Sunmi App ID / App Key</h4><p>Credentials to sign Sunmi API requests.</p><div class="tags"><span class="tag">Sunmi</span></div></div>
-        <div class="term"><h4>NomuPay POS API</h4><p>Card-present payment processing endpoint.</p><div class="tags"><span class="tag">NomuPay</span></div></div>
-        <div class="term"><h4>NomuPay Online API</h4><p>Online payment API used for non-POS flows.</p><div class="tags"><span class="tag">NomuPay</span></div></div>
+        <div class="term"><h4>NomuPay POS API</h4><p>Backend card-present payment processing endpoint.</p><div class="tags"><span class="tag">NomuPay</span></div></div>
         <div class="term"><h4>NomuPay webhook</h4><p>Async status updates to /nomupay/webhooks.</p><div class="tags"><span class="tag">NomuPay</span></div></div>
         <div class="term"><h4>X-Signature</h4><p>JWS header used to verify webhooks.</p><div class="tags"><span class="tag">NomuPay</span></div></div>
+        <div class="term"><h4>Airwallex Terminal SDK</h4><p>On-device SDK used by the Sunmi app to confirm Airwallex card-present payment intents.</p><div class="tags"><span class="tag">Airwallex</span></div></div>
+        <div class="term"><h4>Airwallex POS API</h4><p>Payment-intent style API used to start Airwallex terminal card-present flows.</p><div class="tags"><span class="tag">Airwallex</span></div></div>
+        <div class="term"><h4>Airwallex wallet checkout</h4><p>Checkout / QR creation path for wallet-based POS flows.</p><div class="tags"><span class="tag">Airwallex</span></div></div>
+        <div class="term"><h4>Airwallex webhook</h4><p>Async status updates to /airwallex/webhooks for payment intents and refunds.</p><div class="tags"><span class="tag">Airwallex</span></div></div>
       </div>
     </section>
 
     <section id="airwallex">
-      <h2 class="section-title">Airwallex (Payouts, Not POS)</h2>
-      <p class="section-note">Airwallex appears in payout/transfer flows, not in card-present POS payments. Keep the paths separate in your mental model.</p>
-      <div class="guide">Memory hook: NomuPay = card-present payments. Airwallex = payouts to beneficiaries.</div>
+      <h2 class="section-title">Airwallex in Hero Plus POS</h2>
+      <p class="section-note">Airwallex is now part of the POS story in three ways: card-present intents, wallet QR checkout, and separate payout flows.</p>
+      <div class="guide">Memory hook: NomuPay is the backend-driven card rail. Airwallex can be the terminal-intent rail, the wallet QR rail, and also a separate payout provider.</div>
       <div class="grid-2">
         <div class="card">
-          <h3>How It Fits Our System</h3>
+          <h3>Card-Present Path</h3>
           <ul>
-            <li>Payouts can be routed to Airwallex for HKD transfers.</li>
-            <li>Airwallex auth uses a cached token from a login call.</li>
-            <li>Beneficiaries are created before payments are created.</li>
+            <li>Hero Plus creates a terminal payment intent first</li>
+            <li>The Sunmi app confirms the payment on-device using the Airwallex Terminal SDK</li>
+            <li>Hero Plus receives webhook events for final status changes such as success, cancel, or refund</li>
           </ul>
-          <p class="meta">Code touchpoints: `app/helpers/airwallex_helper.rb`, `app/models/payout.rb`.</p>
+          <p class="meta">POS touchpoints: <code>/api/v1/pos/payments</code>, <code>/airwallex/webhooks</code>.</p>
         </div>
         <div class="card">
-          <h3>Airwallex Payout Flow</h3>
+          <h3>Wallet + Payout Context</h3>
           <div class="flow">
-            <div class="step">Login → token cached</div>
+            <div class="step">Wallet QR checkout created for POS</div>
             <div class="arrow">↓</div>
-            <div class="step">Create beneficiary</div>
+            <div class="step">Customer scans and completes wallet flow</div>
             <div class="arrow">↓</div>
-            <div class="step">Create payment</div>
+            <div class="step">Webhook updates Purchase in Hero Plus</div>
             <div class="arrow">↓</div>
-            <div class="step">Payout status updated in Hero Plus</div>
+            <div class="step">Separate payout flows still use beneficiary + transfer APIs outside POS</div>
           </div>
         </div>
       </div>
       <div class="callouts" style="margin-top: 12px;">
-        <div class="callout"><strong>POS flow unchanged</strong> → still uses Sunmi + Hero Plus + NomuPay.</div>
-        <div class="callout"><strong>Payout flow separate</strong> → uses Airwallex API calls via token + beneficiary.</div>
+        <div class="callout"><strong>Airwallex is part of POS now</strong> → not just payouts.</div>
+        <div class="callout"><strong>Card-present split of responsibility</strong> → Hero Plus creates the intent, the terminal SDK confirms it on-device.</div>
+        <div class="callout"><strong>Payout flow still exists separately</strong> → beneficiary + transfer APIs remain outside the POS runtime path.</div>
       </div>
     </section>
 
     <section id="internal">
       <h2 class="section-title">Hero Plus Internal Terms</h2>
-      <p class="section-note">These are our system objects and routes.</p>
+      <p class="section-note">These are the system objects, routes, and routing helpers that make the story work.</p>
       <div class="glossary">
         <div class="term"><h4>PosTerminal</h4><p>Model representing a physical terminal.</p><div class="tags"><span class="tag">Setup</span></div></div>
         <div class="term"><h4>StorePin</h4><p>Model for store-level PIN protection.</p><div class="tags"><span class="tag">Security</span></div></div>
         <div class="term"><h4>Purchase</h4><p>Transaction record reused for POS payments.</p><div class="tags"><span class="tag">Payments</span></div></div>
         <div class="term"><h4>PaymentMethod (terminal)</h4><p>Payment method type used for POS card data.</p><div class="tags"><span class="tag">Payments</span></div></div>
         <div class="term"><h4>/api/v1/pos/*</h4><p>Hero Plus POS API namespace.</p><div class="tags"><span class="tag">API</span></div></div>
+        <div class="term"><h4>/api/v1/pos/wallet_payments</h4><p>POS wallet QR creation route.</p><div class="tags"><span class="tag">API</span></div></div>
         <div class="term"><h4>/nomupay/webhooks</h4><p>Webhook endpoint for POS + online notifications.</p><div class="tags"><span class="tag">Webhooks</span></div></div>
+        <div class="term"><h4>/airwallex/webhooks</h4><p>Webhook endpoint for Airwallex payment intent, wallet, and refund events.</p><div class="tags"><span class="tag">Webhooks</span></div></div>
+        <div class="term"><h4>pos_acquirer_routing</h4><p>Store-level routing rules that decide which gateway should handle a transaction.</p><div class="tags"><span class="tag">Setup</span></div></div>
+        <div class="term"><h4>payment_config</h4><p>Terminal config payload returned by Hero Plus with routing and payment capabilities.</p><div class="tags"><span class="tag">Setup</span></div></div>
         <div class="term"><h4>pin_required_features</h4><p>List of features that require PIN tokens.</p><div class="tags"><span class="tag">Security</span></div></div>
         <div class="term"><h4>Action Cable</h4><p>Real-time push updates to terminals.</p><div class="tags"><span class="tag">Realtime</span></div></div>
+        <div class="term"><h4>current_batch_number</h4><p>Terminal-side settlement counter advanced when the batch is closed.</p><div class="tags"><span class="tag">Payments</span></div></div>
         <div class="term"><h4>ResolveUncertainPosTransactionJob</h4><p>Background job for timeout resolution.</p><div class="tags"><span class="tag">Reliability</span></div></div>
       </div>
     </section>
@@ -2791,13 +2885,16 @@ flowchart LR
       { term: "Action Cable", tip: "Real-time push channel used to notify terminals." },
       { term: "Webhook", tip: "Gateway callback that updates transaction status." },
       { term: "Webhooks", tip: "Gateway callbacks that update transaction status." },
-      { term: "NomuPay", tip: "Gateway processing card-present transactions." },
+      { term: "NomuPay", tip: "Gateway handling one of the card-present rails." },
+      { term: "Airwallex", tip: "Provider used for POS payment intents, wallet checkout, and payouts." },
       { term: "Sunmi", tip: "Terminal hardware and device services." },
       { term: "Purchase", tip: "Hero Plus transaction record stored in the database." },
       { term: "POS API", tip: "Hero Plus POS endpoints under /api/v1/pos." },
       { term: "POS APIs", tip: "Hero Plus POS endpoints under /api/v1/pos." },
       { term: "pos_terminal_id", tip: "Foreign key linking Purchase to a terminal." },
+      { term: "pos_acquirer_routing", tip: "Store-level rules that choose the responsible acquirer." },
       { term: "nomupay_psp_ref", tip: "NomuPay transaction reference stored in Purchase." },
+      { term: "payment_intent_id", tip: "Airwallex terminal payment intent reference." },
       { term: "store_id", tip: "Hero Plus store identifier used for scoping." },
       { term: "terminal_id", tip: "Sunmi device identifier stored in PosTerminal." },
       { term: "HMAC-SHA256", tip: "HMAC using SHA-256." },
@@ -2821,15 +2918,21 @@ flowchart LR
       { term: "NomuPay POS API", tip: "NomuPay card-present endpoint." },
       { term: "NomuPay Online API", tip: "NomuPay online payments endpoint." },
       { term: "NomuPay webhook", tip: "NomuPay async status callback." },
+      { term: "Airwallex POS API", tip: "Airwallex payment-intent endpoint for POS card-present flows." },
+      { term: "Airwallex Terminal SDK", tip: "On-device SDK used to confirm Airwallex terminal payments." },
+      { term: "Airwallex wallet checkout", tip: "Airwallex checkout path used for wallet QR flows." },
+      { term: "Airwallex webhook", tip: "Airwallex async status callback." },
       { term: "X-Signature", tip: "Header for webhook signature verification." },
       { term: "PosTerminal", tip: "Hero Plus model for a physical POS terminal." },
       { term: "StorePin", tip: "Store-level PIN protection settings." },
       { term: "PaymentMethod", tip: "Payment method record for a purchase." },
       { term: "/api/v1/pos/*", tip: "Hero Plus POS API namespace." },
       { term: "/nomupay/webhooks", tip: "NomuPay webhook endpoint." },
+      { term: "/airwallex/webhooks", tip: "Airwallex webhook endpoint." },
+      { term: "/api/v1/pos/wallet_payments", tip: "Hero Plus POS wallet QR route." },
+      { term: "payment_config", tip: "Terminal config payload that includes routing and payment capabilities." },
       { term: "pin_required_features", tip: "List of features protected by PIN tokens." },
       { term: "ResolveUncertainPosTransactionJob", tip: "Job to resolve timeouts or unknown outcomes." },
-      { term: "Airwallex", tip: "Payout provider used for transfers." },
       { term: "Payout", tip: "Transfer of funds to a beneficiary." },
       { term: "Beneficiary", tip: "Recipient of a payout transfer." }
     ];
@@ -2966,7 +3069,7 @@ flowchart LR
       "TID": {
         example: "12345678901234.",
         history: "Terminal IDs are standard identifiers in ISO 8583 flows.",
-        why: "NomuPay requires it for routing and reporting.",
+        why: "Used when the selected gateway requires explicit terminal mapping and reporting.",
         sources: ["ISO_8583_WIKI"]
       },
       "DUKPT": {
@@ -3171,10 +3274,10 @@ flowchart LR
         code: "app/models/nomupay_webhook_payload.rb"
       },
       "Webhook": {
-        example: "NomuPay posts to /nomupay/webhooks.",
+        example: "Gateway posts to /nomupay/webhooks or /airwallex/webhooks.",
         history: "Webhooks are server-to-server callbacks.",
-        why: "Confirm final payment status asynchronously.",
-        sources: ["NOMUPAY_DOCS"]
+        why: "Confirm final payment or refund status asynchronously.",
+        sources: ["NOMUPAY_DOCS", "AIRWALLEX_DOCS"]
       },
       "Sunmi Cloud": {
         example: "Device registry + KSN metadata in Sunmi Cloud.",
@@ -3208,14 +3311,14 @@ flowchart LR
       },
       "NomuPay POS API": {
         example: "/v1/payments processes card-present payments.",
-        history: "NomuPay provides the acquiring/gateway layer.",
-        why: "POS card payments are routed through NomuPay.",
+        history: "NomuPay provides one of the acquiring rails used by Hero Plus POS.",
+        why: "Used when routing resolves the transaction to NomuPay.",
         sources: ["NOMUPAY_DOCS"]
       },
       "NomuPay Online API": {
         example: "Used for non-POS card-not-present flows.",
         history: "NomuPay provides separate online payment endpoints.",
-        why: "POS card-present uses NomuPay POS API instead.",
+        why: "Different from the POS card-present and wallet paths described on this page.",
         sources: ["NOMUPAY_DOCS"]
       },
       "NomuPay webhook": {
@@ -3232,11 +3335,35 @@ flowchart LR
         sources: ["RFC7515", "NOMUPAY_DOCS"]
       },
       "Airwallex": {
-        example: "Payouts for HKD transfers routed via Airwallex API.",
-        history: "Airwallex provides cross-border payout infrastructure.",
-        why: "Used for payout/transfer flows, not POS payments.",
+        example: "Hero Plus creates an Airwallex payment intent, then the Sunmi app confirms it on-device.",
+        history: "Airwallex provides payment-intent, wallet, and payout infrastructure.",
+        why: "Used for POS card-present intents, wallet QR flows, and separate payout operations.",
         sources: ["AIRWALLEX_DOCS"],
         code: "app/helpers/airwallex_helper.rb"
+      },
+      "Airwallex POS API": {
+        example: "Create terminal payment intent before the card is confirmed on-device.",
+        history: "Airwallex exposes intent-based APIs for in-person and online payments.",
+        why: "Used when routing resolves a POS card-present transaction to Airwallex.",
+        sources: ["AIRWALLEX_DOCS"]
+      },
+      "Airwallex Terminal SDK": {
+        example: "Sunmi app confirms card-present payment details with the Airwallex SDK.",
+        history: "Terminal SDKs move the card-reading experience onto the device while the backend owns setup and status.",
+        why: "This is the on-device step that finishes the Airwallex card-present path.",
+        sources: ["AIRWALLEX_DOCS"]
+      },
+      "Airwallex wallet checkout": {
+        example: "Hero Plus creates a QR checkout session for the customer to scan.",
+        history: "Wallet checkout APIs grew with QR and APM adoption.",
+        why: "Used for wallet QR flows started from the POS terminal.",
+        sources: ["AIRWALLEX_DOCS"]
+      },
+      "Airwallex webhook": {
+        example: "payment_intent.succeeded or refund.succeeded event arrives from Airwallex.",
+        history: "Gateway webhook events are used to finish async payment stories.",
+        why: "Updates Purchase after Airwallex intent, wallet, cancel, or refund changes.",
+        sources: ["AIRWALLEX_DOCS"]
       },
       "Payout": {
         example: "Transfer to beneficiary via Airwallex create payment.",
@@ -3279,11 +3406,43 @@ flowchart LR
         code: "app/controllers/api/v1/pos"
       },
       "/nomupay/webhooks": {
-        example: "NomuPay posts status updates here.",
+        example: "NomuPay posts signed status updates here.",
         history: "Webhook endpoint for async updates.",
-        why: "Updates Purchase and triggers Action Cable.",
+        why: "Updates Purchase and triggers Action Cable when the NomuPay rail is used.",
         sources: ["NOMUPAY_DOCS"],
         code: "config/routes.rb"
+      },
+      "/airwallex/webhooks": {
+        example: "Airwallex posts payment_intent or refund events here.",
+        history: "Webhook endpoint for async updates.",
+        why: "Updates Purchase and terminal state when the Airwallex rail is used.",
+        sources: ["AIRWALLEX_DOCS"],
+        code: "config/routes.rb"
+      },
+      "/api/v1/pos/wallet_payments": {
+        example: "POST /api/v1/pos/wallet_payments starts a QR checkout session.",
+        history: "POS API namespace for wallet-specific terminal requests.",
+        why: "Entry point for Airwallex wallet QR flows from the terminal.",
+        sources: ["AIRWALLEX_DOCS"],
+        code: "app/controllers/api/v1/pos"
+      },
+      "pos_acquirer_routing": {
+        example: "{ visa: 'nomupay', unionpay: 'airwallex' }",
+        history: "Store-level routing tables emerged as merchants added multiple gateway rails.",
+        why: "Tells Hero Plus which gateway should own a given card or payment method.",
+        sources: ["POS_WIKI"]
+      },
+      "payment_intent_id": {
+        example: "int_hk7m7k3w3z0abc123",
+        history: "Payment intent IDs became common with intent-based API payment flows.",
+        why: "Key reference for Airwallex card-present status, capture, cancel, and refund operations.",
+        sources: ["AIRWALLEX_DOCS"]
+      },
+      "payment_config": {
+        example: "payment_config.acquirer_routing returned in terminal config response.",
+        history: "Runtime config payloads let thin clients follow backend-controlled payment rules.",
+        why: "Tells the terminal what payment methods and routing options are currently available.",
+        sources: ["MDN_API"]
       },
       "pin_required_features": {
         example: "[\"settlement\", \"payouts\", \"terminal_config\"].",
@@ -3322,7 +3481,7 @@ flowchart LR
       "nomupay_psp_ref": {
         example: "nomupay_psp_ref = pym-xxxxxxxxxxxx.",
         history: "Gateway reference id returned by NomuPay.",
-        why: "Used for webhook idempotency and status lookup.",
+        why: "Used for webhook idempotency and status lookup on the NomuPay rail.",
         sources: ["NOMUPAY_DOCS"],
         code: "app/models/purchase.rb"
       },
@@ -3350,7 +3509,7 @@ flowchart LR
       "NomuPay Online API": {
         example: "Used for non-POS card-not-present flows.",
         history: "NomuPay provides separate online payment endpoints.",
-        why: "POS card-present uses NomuPay POS API instead.",
+        why: "Separate from the POS card-present and wallet paths documented on this page.",
         sources: ["NOMUPAY_DOCS"]
       }
     };
@@ -3375,7 +3534,7 @@ flowchart LR
       if (tags.includes("EMV") || tags.includes("Receipts") || t.includes("emv") || t.includes("tlv")) return "chip";
       if (tags.includes("Compliance")) return "badge";
       if (tags.includes("Realtime") || tags.includes("Webhooks")) return "signal";
-      if (tags.includes("Sunmi") || tags.includes("NomuPay")) return "cloud";
+      if (tags.includes("Sunmi") || tags.includes("NomuPay") || tags.includes("Airwallex")) return "cloud";
       if (tags.includes("Sensitive")) return "lock";
       return "book";
     }
@@ -3486,7 +3645,8 @@ flowchart LR
       if (tags.includes('Contactless')) return `Example: ${term} used for tap payments.`;
       if (tags.includes('Compliance')) return `Example: ${term} referenced in compliance checklist.`;
       if (tags.includes('Sunmi')) return `Example: ${term} configured in Sunmi portal.`;
-      if (tags.includes('NomuPay')) return `Example: ${term} used in NomuPay integration.`;
+      if (tags.includes('NomuPay')) return `Example: ${term} used when the NomuPay card rail is selected.`;
+      if (tags.includes('Airwallex')) return `Example: ${term} used in Airwallex POS, wallet, or payout integration.`;
       if (tags.includes('API')) return `Example: ${term} endpoint called by terminal.`;
       return `Example: ${term} appears in POS logs or documentation.`;
     }
@@ -3497,7 +3657,8 @@ flowchart LR
       if (tags.includes('Payments')) return 'History: Common payments terminology across card networks and gateways.';
       if (tags.includes('Wallets') || tags.includes('Contactless')) return 'History: Term grew with mobile and contactless adoption.';
       if (tags.includes('Sunmi')) return 'History: Vendor-specific platform term from Sunmi.';
-      if (tags.includes('NomuPay')) return 'History: NomuPay integration term for gateway operations.';
+      if (tags.includes('NomuPay')) return 'History: NomuPay card-rail integration term used by Hero Plus.';
+      if (tags.includes('Airwallex')) return 'History: Airwallex integration term for payment intent, wallet, or payout operations.';
       if (tags.includes('Setup')) return 'History: Provisioning terminology for configuring terminals and keys.';
       if (tags.includes('Realtime')) return 'History: Realtime messaging term from web platforms.';
       return 'History: Widely used term in payments and POS systems.';
@@ -3511,7 +3672,8 @@ flowchart LR
       if (tags.includes('Wallets')) return 'Why it matters: enables non-card payment options.';
       if (tags.includes('Contactless')) return 'Why it matters: enables fast tap payments.';
       if (tags.includes('Webhooks') || tags.includes('Realtime')) return 'Why it matters: delivers near-real-time status updates.';
-      if (tags.includes('NomuPay')) return 'Why it matters: required by the gateway integration.';
+      if (tags.includes('NomuPay')) return 'Why it matters: required when the NomuPay rail owns the transaction.';
+      if (tags.includes('Airwallex')) return 'Why it matters: required when the Airwallex card, wallet, or payout rail owns the transaction.';
       if (tags.includes('Sunmi')) return 'Why it matters: required to manage or identify the device.';
       return baseDesc || 'Why it matters: appears in POS logs, requests, or records.';
     }
@@ -3535,7 +3697,7 @@ flowchart LR
       if (term === 'APM') return ['WORLD_PAY_APM'];
       if (term.includes('Sunmi')) return ['SUNMI_DEV'];
       if (term.includes('NomuPay')) return ['NOMUPAY_DOCS'];
-      if (term === 'Airwallex') return ['AIRWALLEX_DOCS'];
+      if (term.includes('Airwallex') || term === '/airwallex/webhooks' || term === 'payment_intent_id') return ['AIRWALLEX_DOCS'];
       if (term === 'Action Cable') return ['RAILS_ACTION_CABLE'];
       if (term === 'POS') return ['POS_WIKI'];
       if (term === 'API') return ['MDN_API'];
