@@ -624,6 +624,14 @@
     overflow: auto;
   }
   .mermaid svg { width: 100%; height: auto; }
+  .mermaid.mermaid-full {
+    background: #fdf6e3;
+    color: #073642;
+    max-height: 80vh;
+    overflow: auto;
+    padding: 24px;
+  }
+  .mermaid.mermaid-full svg { width: auto; max-width: none; height: auto; }
 
   .footer { margin-top: 40px; font-size: 11px; color: var(--ink-soft); }
 
@@ -811,32 +819,193 @@
 
     <section id="mermaid">
       <h2 class="section-title">Mermaid Map (System Flow)</h2>
-      <p class="section-note">A compact story map for the whole lifecycle. The dedicated <a href="unified-flow.html">Story Flow page</a> has the full zoomable version with the responsible endpoints.</p>
+      <p class="section-note">The full nine-stage master flowchart with every responsible endpoint. To pan and zoom, open this diagram in a <a href="unified-flow.html">dedicated zoomable view</a>.</p>
       <div class="graph-wrap">
-        <div class="graph-title">Terminal Lifecycle Story</div>
-        <pre class="mermaid">
+        <div class="graph-title">Terminal Lifecycle Story (Full Master Flow)</div>
+        <pre class="mermaid mermaid-full">
 flowchart TB
-  A["Admin: store config + terminal assignment"] --> B["Sunmi RKI: upload, assign, inject keys"]
-  B --> C["Activate terminal: POST /api/v1/pos/terminals/activate"]
-  C --> D["Hero Plus issues Device JWT + terminal config"]
-  D --> E{"Transaction type?"}
-  E -->|Card| F{"Routing engine"}
-  E -->|Wallet QR| G["POST /api/v1/pos/wallet_payments"]
-  F -->|NomuPay| H["POST /api/v1/pos/payments -> NomuPay"]
-  F -->|Airwallex| I["POST /api/v1/pos/payments -> payment intent"]
-  I --> J["Sunmi app confirms with Airwallex terminal SDK"]
-  H --> K["Webhook updates Purchase"]
-  J --> K
-  G --> K
-  K --> L["Action Cable + status endpoints update terminal"]
-  L --> M["Capture / reverse / refund / increment"]
-  M --> N["Settlement close batch"]
+
+subgraph P0["0. Admin Setup and Store Assignment"]
+direction TB
+  A0["0.1 Configure merchant and store<br/>Admin data setup<br/>store.pos_acquirer<br/>store.pos_acquirer_routing<br/>enabled_payment_gateways<br/>enabled_payment_method_types<br/>StorePin feature rules"]:::admin
+  A1["0.2 Create or update terminal record<br/>POST /admin/pos_terminals<br/>PATCH /admin/pos_terminals/:id<br/>Assign store_id, terminal_id, terminal_type<br/>payload.sunmi_sn<br/>unified acquirer_tid / acquirer_mid<br/>(legacy nomupay_tid/mid, awx_tid deprecated)"]:::admin
+  A2["0.3 PosTerminal model hooks<br/>after_commit on create -> ProvisionTerminalRkiJob<br/>after_update store_id -> auto-create StorePin if missing"]:::async
+  A0 --> A1 --> A2
+end
+
+subgraph P1["1. Sunmi RKI Provisioning and Key Injection"]
+direction TB
+  B0{"1.1 RKI trigger source?"}:::decision
+  B1["1.1a Automatic provisioning<br/>ProvisionTerminalRkiJob.perform_later"]:::async
+  B2["1.1b Manual admin actions<br/>POST /admin/pos_terminals/:id/provision_rki<br/>POST /admin/pos_terminals/:id/upload_rki<br/>POST /admin/pos_terminals/:id/assign_rki<br/>POST /admin/pos_terminals/:id/retry_rki"]:::admin
+  B3["1.2 SunmiRkiService upload flow<br/>/key/getProtectKey<br/>/key/saveInitialKey<br/>/key/uploadKey"]:::gateway
+  B4["1.3 Assign uploaded key to device serial<br/>/key/assignKey"]:::gateway
+  B5["1.4 Create injection task on Sunmi Cloud<br/>/task/createTask"]:::gateway
+  B6["1.5 Sync injection confirmation<br/>SyncRkiInjectionStatusJob<br/>or POST /admin/pos_terminals/:id/sync_rki<br/>/device/injectStatus"]:::async
+  B7["1.6 Terminal payload state<br/>rki_status:<br/>not_uploaded -> pending -> uploaded -> assigned -> task_created"]:::data
+  B8["1.7 Admin maintenance and recovery<br/>POST /admin/pos_terminals/:id/revoke_rki<br/>POST /admin/pos_terminals/:id/delete_rki_key<br/>POST /admin/pos_terminals/:id/unbind_rki<br/>POST /admin/pos_terminals/:id/unlock_rki<br/>GET /admin/pos_terminals/:id/rki_audit_logs"]:::admin
+  B0 --> B1 --> B3
+  B0 --> B2 --> B3
+  B3 --> B4 --> B5 --> B6 --> B7
+  B4 --> B8
+  B5 --> B8
+end
+
+subgraph P2["2. Terminal Activation and Bootstrap"]
+direction TB
+  C0["2.1 Terminal boots with serial and app build<br/>Sunmi device knows terminal_id or activation_code"]:::terminal
+  C1["2.2 Activate terminal<br/>POST /api/v1/pos/terminals/activate<br/>ES256 signature path or activation_code path"]:::api
+  C2{"2.3 RKI uploaded or assigned?"}:::decision
+  C3["2.3a Not ready<br/>202 Accepted or 422<br/>queue ProvisionTerminalRkiJob<br/>retry_after: 30"]:::warn
+  C4["2.3b Activation success<br/>save public_key_jwk and device_info<br/>set terminal active<br/>issue 90-day device JWT"]:::api
+  C5["2.4 Fetch terminal config<br/>GET /api/v1/pos/terminals/config<br/>returns terminal, store, merchant,<br/>payment_config, terminal_settings"]:::api
+  C6["2.5 Heartbeat loop<br/>GET /api/v1/pos/terminals/heartbeat<br/>touch last_seen_at"]:::api
+  C7["2.6 Optional app update check<br/>GET /api/v1/pos/terminals/latest_app_version<br/>Sunmi app store proxy"]:::api
+  C0 --> C1 --> C2
+  C2 -->|No| C3
+  C2 -->|Yes| C4 --> C5 --> C6
+  C5 --> C7
+end
+
+subgraph P3["3. PIN Verification and Runtime Preconditions"]
+direction TB
+  D0["3.1 Terminal chooses protected action<br/>sale / refund / void / settlement / transactions"]:::terminal
+  D1["3.2 Verify store PIN<br/>POST /api/v1/pos/auth/verify-pin<br/>returns 5-minute pin_token"]:::api
+  D2["3.3 Rate limiting and lockout<br/>5 failed attempts -> 15 minute lock"]:::warn
+  D3["3.4 Runtime inputs now available<br/>Authorization: Bearer device_jwt<br/>X-Pin-Token: pin_token when required"]:::data
+  D4["3.5 pin_key_index per acquirer<br/>airwallex: 1<br/>nomupay: 2<br/>used in DUKPT key derivation"]:::data
+  D0 --> D1 --> D3 --> D4
+  D1 -->|invalid PIN| D2
+end
+
+subgraph P4["4. Routing and Transaction Entry"]
+direction TB
+  E0["4.1 Cashier starts transaction<br/>card sale or wallet QR"]:::terminal
+  E1["4.2 Routing inputs from config<br/>payment_config.acquirer_routing<br/>payment_config.acquirer_config<br/>supported_card_schemes<br/>wallet_methods"]:::data
+  E2{"4.3 Transaction family?"}:::decision
+  E3["4.4 Card create endpoint<br/>POST /api/v1/pos/payments"]:::api
+  E4["4.5 Wallet create endpoint<br/>POST /api/v1/pos/wallet_payments"]:::api
+  E5["4.6 Routing resolution in PosAcquirerRouting<br/>params.acquirer<br/>-> params.card_scheme<br/>-> store.pos_acquirer_routing<br/>-> store.pos_acquirer<br/>-> default nomupay"]:::api
+  E0 --> E1 --> E2
+  E2 -->|Card| E3 --> E5
+  E2 -->|Wallet| E4
+end
+
+subgraph P5["5. Card Payment Flow"]
+direction TB
+  F0{"5.1 Resolved card acquirer?"}:::decision
+  F1["5.2 Nomupay create flow<br/>POST /api/v1/pos/payments<br/>requires card_data on create"]:::api
+  F2["5.3 Hero Plus payment create<br/>build Purchase and STAN<br/>NomupayPosService.create_payment"]:::api
+  F3["5.4 Nomupay gateway interaction<br/>backend-confirm card flow<br/>response and optional POST /nomupay/webhooks"]:::gateway
+  F4{"5.5 auto_capture?"}:::decision
+  F5["5.6 Immediate or async success path<br/>purchase completed or active<br/>may enqueue CaptureNomupayPosPaymentJob<br/>broadcast payment_status_update"]:::async
+  F6["5.7 Pre-auth path<br/>purchase status pre_authorized"]:::data
+
+  G1["5.8 Airwallex create flow<br/>POST /api/v1/pos/payments<br/>normal path sends no card_data"]:::api
+  G2["5.9 Hero Plus payment create<br/>build Purchase and STAN<br/>AirwallexPosService.create_terminal_payment_intent"]:::api
+  G3["5.10 API response to terminal<br/>payment_intent_id + client_secret<br/>auth_mode: pre_auth or final_auth<br/>(final_auth enforces capture validation server-side)<br/>purchase_metadata.awx_*<br/>purchase status stays not_started"]:::api
+  G4["5.11 Sunmi terminal runs Airwallex SDK<br/>chip / contactless / magstripe / PIN / CVM<br/>card-present confirmation happens here"]:::terminal
+  G5["5.12 Optional post-confirm enrichment<br/>PATCH /api/v1/pos/payments/:id/card_data<br/>entry_mode, cvm_method, TSI, TVR, AID,<br/>application_label, cryptogram, trace_number"]:::api
+  G6["5.13 Airwallex webhook processing<br/>POST /airwallex/webhooks<br/>payment_intent.* and refund.* events"]:::gateway
+  G7["5.14 Purchase updates and broadcasts<br/>status active / completed / declined / voided / refunded<br/>ActionCable pos_terminal_terminal_id<br/>OrdersChannel"]:::async
+
+  E5 --> F0
+  F0 -->|nomupay| F1 --> F2 --> F3 --> F4
+  F4 -->|true| F5
+  F4 -->|false| F6
+
+  F0 -->|airwallex| G1 --> G2 --> G3 --> G4 --> G6 --> G7
+  G4 --> G5
+  G5 --> G6
+end
+
+subgraph P6["6. Wallet QR Flow"]
+direction TB
+  H0["6.1 Wallet payment create<br/>POST /api/v1/pos/wallet_payments"]:::api
+  H1["6.2 Hero Plus wallet flow<br/>build Purchase<br/>AirwallexOnlineService.create_checkout"]:::api
+  H2["6.3 Confirm wallet method<br/>AirwallexOnlineService.confirm_wallet_payment"]:::gateway
+  H3["6.4 Terminal displays QR or redirect state<br/>purchase status active"]:::terminal
+  H4["6.5 Webhook completion path<br/>POST /airwallex/webhooks<br/>then ActionCable broadcast"]:::async
+  E4 --> H0 --> H1 --> H2 --> H3 --> H4
+end
+
+subgraph P7["7. Inquiry, Polling, and Status Recovery"]
+direction TB
+  I0["7.1 Direct purchase read<br/>GET /api/v1/pos/payments/:id"]:::api
+  I1["7.2 Live refresh from gateway<br/>GET /api/v1/pos/payments/:id?refresh=true"]:::api
+  I2["7.3 Polling fallback by purchase id<br/>GET /api/v1/pos/transactions/:id/status"]:::api
+  I3["7.4 Polling fallback by STAN<br/>GET /api/v1/pos/transactions/lookup/status?stan=..."]:::api
+  I4["7.5 Uncertain timeout recovery<br/>ResolveUncertainPosTransactionJob<br/>gateway inquiry and state repair"]:::async
+end
+
+subgraph P8["8. Follow-up Actions: Capture, Void, Refund, Increment"]
+direction TB
+  J0{"8.1 Which follow-up action?"}:::decision
+  J1["8.2 Capture pre-auth<br/>POST /api/v1/pos/payments/:id/capture"]:::api
+  J2["8.3 Void or reverse<br/>POST /api/v1/pos/payments/:id/reverse"]:::api
+  J3["8.4 Refund full or partial<br/>POST /api/v1/pos/payments/:id/refund"]:::api
+  J4["8.5 Increment pre-auth<br/>POST /api/v1/pos/payments/:id/increment"]:::api
+  J5["8.6 Follow-up routing key<br/>purchase_metadata.acquirer<br/>-> pos_payment_service_for(purchase)"]:::data
+  J6["8.7 Nomupay follow-up service path<br/>NomupayPosService capture/reverse/refund/increment<br/>optional POST /nomupay/webhooks"]:::gateway
+  J7["8.8 Airwallex follow-up service path<br/>AirwallexPosService capture/cancel/refund/increment<br/>plus POST /airwallex/webhooks for final state"]:::gateway
+  J8["8.9 Purchase state and broadcasts<br/>completed / canceled / refunded / partially_refunded<br/>terminal and order subscribers notified"]:::async
+  J9["8.10 Refund failure path<br/>refund persisted with failure reason<br/>broadcast refund_failed payload"]:::warn
+  J0 --> J1 --> J5
+  J0 --> J2 --> J5
+  J0 --> J3 --> J5
+  J0 --> J4 --> J5
+  J5 -->|nomupay| J6 --> J8
+  J5 -->|airwallex| J7 --> J8
+  J6 -->|refund failed| J9
+  J7 -->|refund failed| J9
+end
+
+subgraph P9["9. Settlement and Batch Close"]
+direction TB
+  K0["9.1 Settlement report<br/>GET /api/v1/pos/settlements"]:::api
+  K1["9.2 Close current batch<br/>POST /api/v1/pos/settlements/close_batch"]:::api
+  K2["9.3 Terminal batch number increments<br/>PosTerminal.current_batch_number"]:::data
+  K0 --> K1 --> K2
+end
+
+subgraph P10["10. Cross-cutting Observability"]
+direction TB
+  Z0["Structured logging<br/>request_id, terminal_id, purchase_id, acquirer<br/>emitted across activation, payment, webhook, settlement<br/>(see C4, F2, G2, G6, K1)"]:::data
+end
+
+A2 --> B0
+B7 --> C1
+C6 --> D0
+D4 --> E0
+F5 --> I0
+F6 --> I0
+G7 --> I0
+H4 --> I0
+I0 --> I1
+I0 --> I2
+I0 --> I3
+I1 --> I4
+I2 --> I4
+I3 --> I4
+I0 --> J0
+J8 --> K0
+
+classDef admin fill:#f7f0d8,stroke:#9a7b00,color:#3b2e00,stroke-width:1px;
+classDef api fill:#e8f1ff,stroke:#2b6de0,color:#102347,stroke-width:1px;
+classDef gateway fill:#e8f7ec,stroke:#2f855a,color:#123524,stroke-width:1px;
+classDef async fill:#fff4e5,stroke:#c77700,color:#4d2d00,stroke-width:1px;
+classDef data fill:#f3e8ff,stroke:#7c3aed,color:#2c1458,stroke-width:1px;
+classDef terminal fill:#eef2ff,stroke:#4f46e5,color:#1d1a5f,stroke-width:1px;
+classDef warn fill:#ffe4e6,stroke:#be123c,color:#4a1020,stroke-width:1px;
+classDef decision fill:#ffffff,stroke:#475569,color:#0f172a,stroke-width:2px;
         </pre>
         <div class="legend">
-          <span>Ops and RKI happen before the terminal can sell</span>
-          <span>Hero Plus chooses the route for each payment</span>
-          <span>NomuPay and Airwallex finish on different rails</span>
-          <span>Every ending comes back through Purchase and terminal updates</span>
+          <span>P0-P1: admin setup and Sunmi RKI key injection</span>
+          <span>P2-P3: terminal activation, JWT, and PIN preconditions</span>
+          <span>P4-P6: routing into card or wallet rails</span>
+          <span>P7-P8: inquiry, recovery, and follow-up actions</span>
+          <span>P9: settlement batch close</span>
+          <span>P10: structured logging across the lifecycle</span>
         </div>
       </div>
     </section>
@@ -1003,11 +1172,11 @@ flowchart TB
             <p>This is the classic backend-driven card-present path: Hero Plus talks to the gateway, then Hero Plus pushes the result back to the terminal.</p>
           </details>
         </div>
-        <div class="card wiki-entry" data-terms="Airwallex,APM,Webhook,Action Cable">
+        <div class="card wiki-entry" data-terms="Airwallex,APM,Webhook,Action Cable,PosTerminalChannel,OrdersChannel,acquirer_tid">
           <h3>7. In the Airwallex chapter, the terminal performs on stage</h3>
-          <p>For Airwallex card-present, Hero Plus creates the payment intent, then the Sunmi app confirms card details on-device with the terminal SDK. For wallet QR, Hero Plus creates checkout and the customer completes the scan flow.</p>
-          <p class="meta">Key terms: Airwallex, APM, Webhook, Action Cable</p>
-          <p class="example">Key endpoints: POST /api/v1/pos/payments, POST /api/v1/pos/wallet_payments, POST /airwallex/webhooks</p>
+          <p>For Airwallex card-present, Hero Plus creates the payment intent, then the Sunmi app confirms card details on-device with the terminal SDK. After <code>onPaymentConfirmed</code> the terminal PATCHes EMV card_data so the receipt has TSI/TVR/AID. The status flow is now <code>not_started</code> → <code>active</code> (REQUIRES_CAPTURE webhook) → <code>completed</code> (auto-capture). Hero Plus broadcasts updates on both <code>PosTerminalChannel</code> and <code>OrdersChannel</code>. For wallet QR, Hero Plus creates checkout and the customer completes the scan flow.</p>
+          <p class="meta">Key terms: Airwallex, APM, Webhook, Action Cable, PosTerminalChannel, OrdersChannel, acquirer_tid</p>
+          <p class="example">Key endpoints: POST /api/v1/pos/payments, PATCH /api/v1/pos/payments/:id/card_data, POST /api/v1/pos/wallet_payments, POST /airwallex/webhooks</p>
         </div>
         <div class="card wiki-entry" data-terms="Capture,Reverse,Refund,Increment,ResolveUncertainPosTransactionJob">
           <h3>8. The ending is reconciled and archived</h3>
@@ -1961,6 +2130,13 @@ flowchart TB
             { id: 'terminal_id', category: 'Platform', importance: 2 },
             { id: 'SDK', category: 'Platform', importance: 1 },
             { id: 'MDM', category: 'Platform', importance: 1 },
+            { id: 'PosTerminalChannel', category: 'Platform', importance: 2 },
+            { id: 'OrdersChannel', category: 'Platform', importance: 2 },
+            { id: 'card_data PATCH', category: 'Platform', importance: 2 },
+            { id: 'acquirer_tid', category: 'Payments', importance: 2 },
+            { id: 'acquirer_mid', category: 'Payments', importance: 2 },
+            { id: 'pre_auth', category: 'Payments', importance: 2 },
+            { id: 'final_auth', category: 'Payments', importance: 2 },
 
             // Security cluster
             { id: 'PCI DSS', category: 'Security', importance: 2 },
@@ -2047,7 +2223,28 @@ flowchart TB
             { source: 'P2PE', target: 'DUKPT', strength: 2 },
             { source: 'TLS', target: 'POS API', strength: 2 },
             { source: 'AES', target: 'DUKPT', strength: 1 },
-            { source: 'RSA', target: 'TLS', strength: 1 }
+            { source: 'RSA', target: 'TLS', strength: 1 },
+
+            // Airwallex 2026-04 update
+            { source: 'PosTerminalChannel', target: 'Action Cable', strength: 2 },
+            { source: 'OrdersChannel', target: 'Action Cable', strength: 2 },
+            { source: 'PosTerminalChannel', target: 'Airwallex', strength: 2 },
+            { source: 'OrdersChannel', target: 'Airwallex', strength: 2 },
+            { source: 'PosTerminalChannel', target: 'terminal_id', strength: 2 },
+            { source: 'card_data PATCH', target: 'Airwallex', strength: 3 },
+            { source: 'card_data PATCH', target: 'EMV', strength: 2 },
+            { source: 'card_data PATCH', target: 'TSI', strength: 1 },
+            { source: 'card_data PATCH', target: 'TVR', strength: 1 },
+            { source: 'card_data PATCH', target: 'AID', strength: 1 },
+            { source: 'card_data PATCH', target: 'Purchase', strength: 2 },
+            { source: 'acquirer_tid', target: 'Airwallex', strength: 2 },
+            { source: 'acquirer_tid', target: 'NomuPay', strength: 2 },
+            { source: 'acquirer_tid', target: 'TID', strength: 2 },
+            { source: 'acquirer_mid', target: 'Airwallex', strength: 2 },
+            { source: 'acquirer_mid', target: 'NomuPay', strength: 2 },
+            { source: 'pre_auth', target: 'Airwallex', strength: 2 },
+            { source: 'pre_auth', target: 'Purchase', strength: 1 },
+            { source: 'final_auth', target: 'Airwallex', strength: 2 }
           ]
         };
 
@@ -2630,6 +2827,18 @@ flowchart TB
           <p class="example">Example: store_12345</p>
           <div class="tags"><span class="tag">All flows</span></div>
         </div>
+        <div class="term">
+          <h4>acquirer_tid</h4>
+          <p>Unified terminal identifier across acquirers. Replaces <code>nomupay_tid</code> on the normalised response.</p>
+          <p class="example">Example: 12345678901234</p>
+          <div class="tags"><span class="tag">Payments</span><span class="tag">Unified</span></div>
+        </div>
+        <div class="term">
+          <h4>acquirer_mid</h4>
+          <p>Unified merchant identifier across acquirers. Replaces <code>nomupay_mid</code> on the normalised response.</p>
+          <p class="example">Example: MID_123456789</p>
+          <div class="tags"><span class="tag">Payments</span><span class="tag">Unified</span></div>
+        </div>
       </div>
     </section>
 
@@ -2741,7 +2950,7 @@ flowchart TB
         <div class="term"><h4>NomuPay POS API</h4><p>Backend card-present payment processing endpoint.</p><div class="tags"><span class="tag">NomuPay</span></div></div>
         <div class="term"><h4>NomuPay webhook</h4><p>Async status updates to /nomupay/webhooks.</p><div class="tags"><span class="tag">NomuPay</span></div></div>
         <div class="term"><h4>X-Signature</h4><p>JWS header used to verify webhooks.</p><div class="tags"><span class="tag">NomuPay</span></div></div>
-        <div class="term"><h4>Airwallex Terminal SDK</h4><p>On-device SDK used by the Sunmi app to confirm Airwallex card-present payment intents.</p><div class="tags"><span class="tag">Airwallex</span></div></div>
+        <div class="term"><h4>Airwallex Terminal SDK</h4><p>On-device SDK used by the Sunmi app to confirm Airwallex card-present payment intents. After <code>onPaymentConfirmed</code> the terminal PATCHes EMV fields (TSI, TVR, AID, etc.) back to <code>/api/v1/pos/payments/:id/card_data</code> so the receipt is enriched.</p><div class="tags"><span class="tag">Airwallex</span></div></div>
         <div class="term"><h4>Airwallex POS API</h4><p>Payment-intent style API used to start Airwallex terminal card-present flows.</p><div class="tags"><span class="tag">Airwallex</span></div></div>
         <div class="term"><h4>Airwallex wallet checkout</h4><p>Checkout / QR creation path for wallet-based POS flows.</p><div class="tags"><span class="tag">Airwallex</span></div></div>
         <div class="term"><h4>Airwallex webhook</h4><p>Async status updates to /airwallex/webhooks for payment intents and refunds.</p><div class="tags"><span class="tag">Airwallex</span></div></div>
@@ -2758,9 +2967,10 @@ flowchart TB
           <ul>
             <li>Hero Plus creates a terminal payment intent first</li>
             <li>The Sunmi app confirms the payment on-device using the Airwallex Terminal SDK</li>
+            <li>Terminal then PATCHes EMV card_data back so the receipt is enriched</li>
             <li>Hero Plus receives webhook events for final status changes such as success, cancel, or refund</li>
           </ul>
-          <p class="meta">POS touchpoints: <code>/api/v1/pos/payments</code>, <code>/airwallex/webhooks</code>.</p>
+          <p class="meta">POS touchpoints: <code>/api/v1/pos/payments</code>, <code>/api/v1/pos/payments/:id/card_data</code>, <code>/airwallex/webhooks</code>.</p>
         </div>
         <div class="card">
           <h3>Wallet + Payout Context</h3>
@@ -2780,6 +2990,119 @@ flowchart TB
         <div class="callout"><strong>Card-present split of responsibility</strong> → Hero Plus creates the intent, the terminal SDK confirms it on-device.</div>
         <div class="callout"><strong>Payout flow still exists separately</strong> → beneficiary + transfer APIs remain outside the POS runtime path.</div>
       </div>
+
+      <h3 style="margin-top: 24px; font-family: 'Press Start 2P', 'Space Mono', monospace; font-size: 14px; letter-spacing: 0.5px; text-transform: uppercase; color: var(--accent);">Card-Present Lifecycle (2026-04 update)</h3>
+      <p class="section-note">The AWX card-present purchase no longer jumps straight from <code>not_started</code> to <code>completed</code>. Auto-capture introduces an intermediate <code>active</code> state driven by the <code>REQUIRES_CAPTURE</code> webhook.</p>
+      <div class="flow">
+        <div class="step">Purchase: <code>not_started</code> — POST /api/v1/pos/payments returns <code>requires_sdk_confirmation: true</code></div>
+        <div class="arrow">↓</div>
+        <div class="step">Purchase: <code>not_started</code> (SDK pending) — Sunmi app calls <code>confirmPaymentIntent()</code> with client_secret</div>
+        <div class="arrow">↓</div>
+        <div class="step">Purchase: <code>active</code> — Airwallex webhook <code>REQUIRES_CAPTURE</code> received, Hero Plus enriches EMV from payload</div>
+        <div class="arrow">↓</div>
+        <div class="step">Purchase: <code>completed</code> — auto-capture fires, Hero Plus broadcasts on both ActionCable channels</div>
+      </div>
+
+      <div class="grid-2" style="margin-top: 16px;">
+        <div class="card">
+          <h3>PATCH card_data (post-confirm enrichment)</h3>
+          <p>After the AWX SDK <code>onPaymentConfirmed</code> callback fires, the terminal POSTs whatever EMV fields it has back to the server. All fields optional — server merges into <code>purchase_metadata.emv_receipt_data</code>.</p>
+          <pre style="background: var(--code-bg); border: 2px solid var(--border); border-radius: 6px; padding: 12px; font-size: 11px; overflow-x: auto; color: var(--ink); margin: 8px 0 0;"><code>PATCH /api/v1/pos/payments/:id/card_data
+{
+  "card_data": {
+    "tsi": "6800",
+    "tvr": "0000008000",
+    "entry_mode": "contact_chip",
+    "cvm_method": "online_pin",
+    "cvm_results": "420300",
+    "aid": "A0000000031010",
+    "application_label": "VISA DEBIT",
+    "application_cryptogram": "3F1A4B...",
+    "card_type": "visa",
+    "trace_number": "000123"
+  }
+}</code></pre>
+        </div>
+        <div class="card">
+          <h3>Dual ActionCable Broadcast</h3>
+          <p>Backend broadcasts payment status to <strong>both</strong> channels for redundancy. Subscribe to both if possible.</p>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;">
+            <div style="background: var(--panel-2); border: 1px dashed var(--border); border-radius: 6px; padding: 10px; font-size: 11px;">
+              <strong style="color: var(--accent-2);">PosTerminalChannel</strong>
+              <p class="meta" style="margin: 4px 0 0;">stream: <code>pos_terminal_{terminal_id}</code></p>
+            </div>
+            <div style="background: var(--panel-2); border: 1px dashed var(--border); border-radius: 6px; padding: 10px; font-size: 11px;">
+              <strong style="color: var(--accent-2);">OrdersChannel</strong>
+              <p class="meta" style="margin: 4px 0 0;">stream: <code>stream_for(order)</code></p>
+            </div>
+          </div>
+          <pre style="background: var(--code-bg); border: 2px solid var(--border); border-radius: 6px; padding: 12px; font-size: 11px; overflow-x: auto; color: var(--ink); margin: 10px 0 0;"><code>{
+  "type": "payment_status_update",
+  "purchase_id": "uuid",
+  "status": "completed",
+  "amount": 100.0,
+  "currency": "HKD",
+  "timestamp": "2026-04-27T10:15:00Z"
+}</code></pre>
+        </div>
+      </div>
+
+      <h3 style="margin-top: 20px; font-family: 'Press Start 2P', 'Space Mono', monospace; font-size: 14px; letter-spacing: 0.5px; text-transform: uppercase; color: var(--accent);">Normalised Response Shape</h3>
+      <p class="section-note">Backend normalises AWX and NomupPay raw values into a unified shape. FE reads the normalised columns — never the raw gateway value.</p>
+      <div style="overflow-x: auto; background: var(--panel); border: 2px solid var(--border); border-radius: 8px; box-shadow: var(--shadow);">
+        <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+          <thead>
+            <tr style="background: var(--panel-3);">
+              <th style="text-align: left; padding: 10px 12px; border-bottom: 2px solid var(--border); color: var(--accent);">Field</th>
+              <th style="text-align: left; padding: 10px 12px; border-bottom: 2px solid var(--border); color: var(--accent);">Raw AWX</th>
+              <th style="text-align: left; padding: 10px 12px; border-bottom: 2px solid var(--border); color: var(--accent);">Raw NomupPay</th>
+              <th style="text-align: left; padding: 10px 12px; border-bottom: 2px solid var(--border); color: var(--accent);">Normalised (FE reads)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td style="padding: 8px 12px; border-bottom: 1px solid var(--border);"><code>entry_mode</code></td><td style="padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--ink-soft);"><code>contactless_chip</code></td><td style="padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--ink-soft);"><code>contactless</code></td><td style="padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--accent-3);"><code>contactless</code></td></tr>
+            <tr><td style="padding: 8px 12px; border-bottom: 1px solid var(--border);"><code>entry_mode</code></td><td style="padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--ink-soft);"><code>contact_chip</code></td><td style="padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--ink-soft);"><code>chip</code></td><td style="padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--accent-3);"><code>chip</code></td></tr>
+            <tr><td style="padding: 8px 12px; border-bottom: 1px solid var(--border);"><code>cvm_method</code></td><td style="padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--ink-soft);"><code>skipped</code> / <code>none</code></td><td style="padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--ink-soft);"><code>no_cvm</code></td><td style="padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--accent-3);"><code>no_cvm</code></td></tr>
+            <tr><td style="padding: 8px 12px; border-bottom: 1px solid var(--border);"><code>cvm_method</code></td><td style="padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--ink-soft);"><code>online_pin</code></td><td style="padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--ink-soft);"><code>pin</code></td><td style="padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--accent-3);"><code>pin</code></td></tr>
+            <tr><td style="padding: 8px 12px; border-bottom: 1px solid var(--border);"><code>cvm_method</code></td><td style="padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--ink-soft);"><code>signature</code></td><td style="padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--ink-soft);"><code>signature</code></td><td style="padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--accent-3);"><code>signature</code></td></tr>
+            <tr><td style="padding: 8px 12px; border-bottom: 1px solid var(--border);"><code>status</code></td><td style="padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--ink-soft);"><code>active</code> (REQUIRES_CAPTURE)</td><td style="padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--ink-soft);"><code>completed</code></td><td style="padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--accent-3);">Both settle to <code>completed</code> after auto-capture</td></tr>
+            <tr><td style="padding: 8px 12px;"><code>available_actions</code></td><td style="padding: 8px 12px; color: var(--ink-soft);"><code>[capture, void]</code></td><td style="padding: 8px 12px; color: var(--ink-soft);"><code>[void, refund]</code></td><td style="padding: 8px 12px; color: var(--accent-3);">Auto-capture hides <code>capture</code>; post-capture: <code>[void, refund]</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callouts" style="margin-top: 12px;">
+        <div class="callout"><strong>acquirer_tid / acquirer_mid</strong> → unified identifiers. Use these. <code>nomupay_tid</code> / <code>nomupay_mid</code> are deprecated.</div>
+        <div class="callout"><strong>EMV receipt enrichment</strong> → <code>tsi</code>, <code>tvr</code>, <code>aid</code>, <code>application_label</code>, <code>application_cryptogram</code> arrive via webhook payload <em>or</em> the card_data PATCH.</div>
+      </div>
+
+      <div class="grid-2" style="margin-top: 16px;">
+        <div class="card">
+          <h3>Auth Modes — pre_auth / final_auth</h3>
+          <p>AWX POS supports a two-step authorisation flow. <code>pre_auth</code> reserves funds without auto-capture; a later <code>POST .../capture { amount }</code> finalises within validation rules. <code>final_auth</code> is the standard one-shot path that pairs with <code>auto_capture: true</code>.</p>
+          <ul>
+            <li><code>pre_auth</code> → status lands at <code>active</code>, <code>available_actions: [capture, void]</code></li>
+            <li><code>final_auth</code> + <code>auto_capture: true</code> → straight through to <code>completed</code></li>
+            <li>Capture validates amount &le; authorised total before calling AWX</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Refund Failure Path</h3>
+          <p>Failed AWX refunds are now persisted as a refund attempt with an error reason and broadcast separately as <code>refund_failed</code>, so the FE can show a failure state without losing the refund record.</p>
+          <pre style="background: var(--code-bg); border: 2px solid var(--border); border-radius: 6px; padding: 12px; font-size: 11px; overflow-x: auto; color: var(--ink); margin: 8px 0 0;"><code>{
+  "type": "refund_failed",
+  "purchase_id": "uuid",
+  "refund_id": "uuid",
+  "reason": "AWX declined: insufficient_funds",
+  "timestamp": "2026-04-27T10:20:00Z"
+}</code></pre>
+        </div>
+      </div>
+
+      <div class="callouts" style="margin-top: 16px;">
+        <div class="callout"><strong>pin_key_index per gateway</strong> → AWX uses index <code>1</code>, NomupPay uses index <code>2</code>. The terminal must derive the right DUKPT key per acquirer from <code>acquirer_config[acquirer].pin_key_index</code>.</div>
+        <div class="callout"><strong>pos_acquirer_routing sanitisation</strong> → centralised on Store. Terminal config returns a clean, validated routing table including <code>default</code> and <code>wallet</code>.</div>
+        <div class="callout"><strong>Structured logging</strong> → backend now emits structured log entries across the AWX POS lifecycle (intent create, SDK confirm, webhook, auto-capture, card_data PATCH, refund) keyed by <code>purchase_id</code>.</div>
+      </div>
     </section>
 
     <section id="internal">
@@ -2798,6 +3121,10 @@ flowchart TB
         <div class="term"><h4>payment_config</h4><p>Terminal config payload returned by Hero Plus with routing and payment capabilities.</p><div class="tags"><span class="tag">Setup</span></div></div>
         <div class="term"><h4>pin_required_features</h4><p>List of features that require PIN tokens.</p><div class="tags"><span class="tag">Security</span></div></div>
         <div class="term"><h4>Action Cable</h4><p>Real-time push updates to terminals.</p><div class="tags"><span class="tag">Realtime</span></div></div>
+        <div class="term"><h4>PosTerminalChannel</h4><p>ActionCable channel streaming <code>pos_terminal_{terminal_id}</code> with <code>payment_status_update</code> and <code>refund_failed</code> payloads.</p><div class="tags"><span class="tag">Realtime</span></div></div>
+        <div class="term"><h4>OrdersChannel</h4><p>Existing ActionCable channel (<code>stream_for(order)</code>) — backend now broadcasts AWX POS status updates here too for redundancy.</p><div class="tags"><span class="tag">Realtime</span></div></div>
+        <div class="term"><h4>/api/v1/pos/payments/:id/card_data</h4><p>PATCH endpoint to enrich a purchase with EMV fields after the AWX SDK <code>onPaymentConfirmed</code> callback.</p><div class="tags"><span class="tag">API</span><span class="tag">Airwallex</span></div></div>
+        <div class="term"><h4>acquirer_tid / acquirer_mid</h4><p>Unified acquirer identifiers across NomupPay and Airwallex. Replace legacy <code>nomupay_tid</code> / <code>nomupay_mid</code>.</p><div class="tags"><span class="tag">Payments</span></div></div>
         <div class="term"><h4>current_batch_number</h4><p>Terminal-side settlement counter advanced when the batch is closed.</p><div class="tags"><span class="tag">Payments</span></div></div>
         <div class="term"><h4>ResolveUncertainPosTransactionJob</h4><p>Background job for timeout resolution.</p><div class="tags"><span class="tag">Reliability</span></div></div>
       </div>
@@ -2934,7 +3261,14 @@ flowchart TB
       { term: "pin_required_features", tip: "List of features protected by PIN tokens." },
       { term: "ResolveUncertainPosTransactionJob", tip: "Job to resolve timeouts or unknown outcomes." },
       { term: "Payout", tip: "Transfer of funds to a beneficiary." },
-      { term: "Beneficiary", tip: "Recipient of a payout transfer." }
+      { term: "Beneficiary", tip: "Recipient of a payout transfer." },
+      { term: "acquirer_tid", tip: "Unified terminal identifier across acquirers (replaces nomupay_tid)." },
+      { term: "acquirer_mid", tip: "Unified merchant identifier across acquirers (replaces nomupay_mid)." },
+      { term: "PosTerminalChannel", tip: "ActionCable channel for terminal-scoped payment status updates (stream pos_terminal_{terminal_id})." },
+      { term: "OrdersChannel", tip: "ActionCable channel scoped to an Order — backend now broadcasts AWX POS updates here too." },
+      { term: "card_data PATCH", tip: "PATCH /api/v1/pos/payments/:id/card_data — terminal sends EMV fields after AWX SDK onPaymentConfirmed." },
+      { term: "pre_auth", tip: "Two-step authorisation: reserve funds, capture later within validation rules." },
+      { term: "final_auth", tip: "One-shot authorisation paired with auto_capture: true." }
     ];
 
     const sourceLibrary = {
