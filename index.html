@@ -661,7 +661,7 @@
       <p class="subtitle">Hero Plus + Sunmi + NomuPay + Airwallex. One story from provisioning to settlement.</p>
       <p class="intro">This guide follows a terminal from store assignment and Sunmi RKI through activation, gateway routing, card and wallet payments, voids, refunds, and batch close.</p>
       <div class="pill-row">
-        <span class="pill">Updated: April 27, 2026</span>
+        <span class="pill">Updated: May 13, 2026</span>
         <span class="pill">Scope: provisioning + payments + after-sales + settlement</span>
         <span class="pill">Format: story first, glossary after</span>
       </div>
@@ -681,6 +681,10 @@
         <a href="#graphs">Graphs</a>
         <a href="#wiki">Wiki</a>
         <a href="#airwallex">Airwallex</a>
+        <a href="#airwallex-onboarding">Onboarding</a>
+        <a href="#airwallex-funds-split">Funds-split</a>
+        <a href="#airwallex-routing">Routing</a>
+        <a href="#airwallex-payout">Payout</a>
         <a href="#quiz">Quick Test</a>
         <a href="#acronyms">Acronyms A–Z</a>
         <a href="#ids">IDs</a>
@@ -711,6 +715,7 @@
             <span style="border-color: #ff8a00;">Routing</span>
             <span style="border-color: #ffdd44;">NomuPay</span>
             <span style="border-color: #aa77ff;">Airwallex</span>
+            <span style="border-color: #8cff00;">Payout (HKD daily 15:00 HKT)</span>
           </div>
         </div>
       </div>
@@ -757,12 +762,12 @@
           </ul>
         </div>
         <div class="card">
-          <h3>Airwallex (Intent + SDK + Wallet Rail)</h3>
-          <p>Payment intents, terminal SDK confirmation, wallet QR checkout, and follow-up webhooks.</p>
+          <h3>Airwallex (Onboarding + Pay-in + Payout) <span class="pill" style="background:#8cff00;color:#000;font-weight:bold;">Live in prod · 2026-05-07</span></h3>
+          <p>Three lanes: bring the merchant on, take the money, settle it out.</p>
           <ul>
-            <li>Creates terminal payment intents for card-present flows</li>
-            <li>Lets the Sunmi app confirm the payment on-device with the SDK</li>
-            <li>Also powers wallet QR flows and refund or cancel updates</li>
+            <li><strong>Onboarding</strong> — KYC → KYB → RFI → MASE; admin-led workflow with token-link RFI. HK &amp; SG linked-bank live; MY admin path still incomplete.</li>
+            <li><strong>Pay-in</strong> — online checkout, POS card-present (EMV via Airwallex SDK), wallet QR (FPS, PayMe, WeChat, Alipay HK, DuitNow, TNG, GrabPay, PromptPay).</li>
+            <li><strong>Payout</strong> — PA 2.2 inline <code>funds_split_data</code> + <code>AirwallexPayoutSettlementJob</code> daily 15:00 HKT (HKD live in prod since 2026-05-07).</li>
           </ul>
         </div>
       </div>
@@ -1174,7 +1179,7 @@ classDef decision fill:#ffffff,stroke:#475569,color:#0f172a,stroke-width:2px;
         </div>
         <div class="card wiki-entry" data-terms="Airwallex,APM,Webhook,Action Cable,PosTerminalChannel,OrdersChannel,acquirer_tid">
           <h3>7. In the Airwallex chapter, the terminal performs on stage</h3>
-          <p>For Airwallex card-present, Hero Plus creates the payment intent, then the Sunmi app confirms card details on-device with the terminal SDK. After <code>onPaymentConfirmed</code> the terminal PATCHes EMV card_data so the receipt has TSI/TVR/AID. The status flow is now <code>not_started</code> → <code>active</code> (REQUIRES_CAPTURE webhook) → <code>completed</code> (auto-capture). Hero Plus broadcasts updates on both <code>PosTerminalChannel</code> and <code>OrdersChannel</code>. For wallet QR, Hero Plus creates checkout and the customer completes the scan flow.</p>
+          <p>For Airwallex card-present, Hero Plus creates the payment intent, then the Sunmi app confirms card details on-device with the terminal SDK. After <code>onPaymentConfirmed</code> the terminal PATCHes EMV card_data so the receipt has TSI/TVR/AID. The status flow is now <code>not_started</code> → <code>active</code> (REQUIRES_CAPTURE webhook) → <code>completed</code> (auto-capture). Hero Plus broadcasts updates on both <code>PosTerminalChannel</code> and <code>OrdersChannel</code>. For wallet QR, Hero Plus creates checkout and the customer completes the scan flow. The moment the card settles, the inline <code>funds_split_data</code> on the payment intent has already auto-released the merchant's share to their connected account — no separate transfer call needed. The daily 15:00 HKT <code>AirwallexPayoutSettlementJob</code> (HKD live in prod since 2026-05-07) is what then moves that merchant balance out to their linked bank, so payouts are now part of this chapter rather than someone else's problem.</p>
           <p class="meta">Key terms: Airwallex, APM, Webhook, Action Cable, PosTerminalChannel, OrdersChannel, acquirer_tid</p>
           <p class="example">Key endpoints: POST /api/v1/pos/payments, PATCH /api/v1/pos/payments/:id/card_data, POST /api/v1/pos/wallet_payments, POST /airwallex/webhooks</p>
         </div>
@@ -2992,7 +2997,7 @@ classDef decision fill:#ffffff,stroke:#475569,color:#0f172a,stroke-width:2px;
       </div>
 
       <h3 style="margin-top: 24px; font-family: 'Press Start 2P', 'Space Mono', monospace; font-size: 14px; letter-spacing: 0.5px; text-transform: uppercase; color: var(--accent);">Card-Present Lifecycle (2026-04 update)</h3>
-      <p class="section-note">The AWX card-present purchase no longer jumps straight from <code>not_started</code> to <code>completed</code>. Auto-capture introduces an intermediate <code>active</code> state driven by the <code>REQUIRES_CAPTURE</code> webhook.</p>
+      <p class="section-note">The AWX card-present purchase no longer jumps straight from <code>not_started</code> to <code>completed</code>. Auto-capture introduces an intermediate <code>active</code> state driven by the <code>REQUIRES_CAPTURE</code> webhook (see Auth Modes below).</p>
       <div class="flow">
         <div class="step">Purchase: <code>not_started</code> — POST /api/v1/pos/payments returns <code>requires_sdk_confirmation: true</code></div>
         <div class="arrow">↓</div>
@@ -3102,6 +3107,183 @@ classDef decision fill:#ffffff,stroke:#475569,color:#0f172a,stroke-width:2px;
         <div class="callout"><strong>pin_key_index per gateway</strong> → AWX uses index <code>1</code>, NomupPay uses index <code>2</code>. The terminal must derive the right DUKPT key per acquirer from <code>acquirer_config[acquirer].pin_key_index</code>.</div>
         <div class="callout"><strong>pos_acquirer_routing sanitisation</strong> → centralised on Store. Terminal config returns a clean, validated routing table including <code>default</code> and <code>wallet</code>.</div>
         <div class="callout"><strong>Structured logging</strong> → backend now emits structured log entries across the AWX POS lifecycle (intent create, SDK confirm, webhook, auto-capture, card_data PATCH, refund) keyed by <code>purchase_id</code>.</div>
+      </div>
+
+      <h3 id="airwallex-onboarding" style="margin-top: 24px; font-family: 'Press Start 2P', 'Space Mono', monospace; font-size: 14px; letter-spacing: 0.5px; text-transform: uppercase; color: var(--accent);">Onboarding Lifecycle — KYC → KYB → RFI → MASE</h3>
+      <p class="section-note">Airwallex onboarding in Hero Plus is <strong>admin-led</strong>, not hosted. Ops walks each merchant through a five-step workflow before payments can be enabled. Think of it as a backstage pass: the merchant never sees Airwallex's UI directly — Hero Plus tokenises every link.</p>
+      <div class="flow">
+        <div class="step">1. Create Airwallex Account — <code>POST /admin/airwallex_accounts/create_for_merchant</code> (status: <code>CREATED</code>)</div>
+        <div class="arrow">↓</div>
+        <div class="step">2. Submit KYC — legal entity + key persons (status: <code>SUBMITTED</code>)</div>
+        <div class="arrow">↓</div>
+        <div class="step">3. Handle RFI / Liveness — admin emails the merchant a <em>Hero Plus verification token link</em>, never the raw Airwallex URL (status: <code>ACTION_REQUIRED</code>)</div>
+        <div class="arrow">↓</div>
+        <div class="step">4. Submit KYB — store details, operating model, website, revenue (amendment API if already active)</div>
+        <div class="arrow">↓</div>
+        <div class="step">5. Enable Payments once status flips to <code>ACTIVE</code></div>
+      </div>
+      <div class="grid-2" style="margin-top: 16px;">
+        <div class="card">
+          <h3>Local Status Machine</h3>
+          <ul>
+            <li><code>CREATED</code> → account exists, KYC not submitted</li>
+            <li><code>SUBMITTED</code> → KYC in review</li>
+            <li><code>ACTION_REQUIRED</code> → RFI / liveness pending (longest tail)</li>
+            <li><code>ACTIVE</code> → payments + payouts enabled</li>
+            <li>Side-branches: <code>REJECTED</code>, <code>SUSPENDED</code></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>MASE — Multi-Acquirer Sub-Entity</h3>
+          <p>Child connected accounts (one per region / acquirer) can only be created once the primary account is <code>ACTIVE</code> and the legal entity ID is available. Until then, MASE provisioning short-circuits — there is nothing to attach to.</p>
+        </div>
+      </div>
+      <div class="callouts" style="margin-top: 12px;">
+        <div class="callout" style="border-left: 4px solid #d4a017;"><strong>⚠ Linked-bank readiness</strong> → HK and SG are production-ready end-to-end. <strong>MY is NOT production-ready</strong>: it appears in UI and service logic, but the admin controller does not yet build the MY linked-bank payload. Treat MY linked-bank setup as out-of-band today.</div>
+        <div class="callout"><strong>Wallet method footnote</strong> → <code>octopus</code> (HK), <code>boost</code> (MY), and <code>truemoney</code> (TH) are advertised by the supported-method validator but are <strong>not end-to-end mapped in <code>AirwallexOnlineService</code></strong> as of 2026-05-13. They appear in config but will not round-trip a real payment yet.</div>
+      </div>
+
+      <h3 id="airwallex-funds-split" style="margin-top: 24px; font-family: 'Press Start 2P', 'Space Mono', monospace; font-size: 14px; letter-spacing: 0.5px; text-transform: uppercase; color: var(--accent);">PA 2.2 Inline Funds-Split</h3>
+      <p class="section-note">Hero Plus runs on Airwallex Platform Account model 2.2 — the "Collect payments directly" flavour. We don't make a second call to <code>/funds_splits/create</code>; instead we send <code>funds_split_data</code> <em>inline</em> in the payment-intent creation payload, and splits auto-release the moment the PI succeeds.</p>
+      <div class="grid-2" style="margin-top: 16px;">
+        <div class="card">
+          <h3>Inline Payload Shape</h3>
+          <pre style="background: var(--code-bg); border: 2px solid var(--border); border-radius: 6px; padding: 12px; font-size: 11px; overflow-x: auto; color: var(--ink); margin: 8px 0 0;"><code>POST /api/v1/pa/payment_intents/create
+{
+  "amount": 1000.00,
+  "currency": "HKD",
+  "funds_split_data": [
+    {
+      "destination": "acct_merchant_connected_id",
+      "amount": 950.00
+    }
+  ]
+}</code></pre>
+          <p class="meta" style="margin-top: 8px;">Customer charged HKD 1,000 → merchant share HKD 950 → residual HKD 50 = platform share. No second API call required.</p>
+        </div>
+        <div class="card">
+          <h3>Settlement Timing &amp; Fees</h3>
+          <ul>
+            <li>Splits release on PI success</li>
+            <li>Net settlement, default cadence <strong>T+3 business days</strong></li>
+            <li>Airwallex processing fees deducted at settlement, not at split time</li>
+            <li><strong>Config A (live today)</strong>: platform bears AWX fees → merchant receives full split amount</li>
+            <li><strong>Config B</strong>: destination bears fees — <em>not currently confirmed with CSM, do not present as live</em></li>
+          </ul>
+        </div>
+      </div>
+      <div class="callouts" style="margin-top: 12px;">
+        <div class="callout"><strong>One call, not two</strong> → inline <code>funds_split_data</code> means a single PI request handles both the charge and the merchant attribution. Less surface area, fewer failure modes.</div>
+      </div>
+
+      <h3 id="airwallex-routing" style="margin-top: 24px; font-family: 'Press Start 2P', 'Space Mono', monospace; font-size: 14px; letter-spacing: 0.5px; text-transform: uppercase; color: var(--accent);">Multi-Acquirer Routing</h3>
+      <p class="section-note">When the same store has more than one acquirer wired up, Hero Plus needs a deterministic way to pick. Routing resolution walks a four-tier ladder — the first hit wins.</p>
+      <div class="flow">
+        <div class="step">1. Request <code>acquirer</code> wins if valid — explicit override always trumps inference</div>
+        <div class="arrow">↓</div>
+        <div class="step">2. Else request <code>card_scheme</code> → store JSONB <code>pos_acquirer_routing</code> table</div>
+        <div class="arrow">↓</div>
+        <div class="step">3. Else legacy <code>store.pos_acquirer</code> for card schemes</div>
+        <div class="arrow">↓</div>
+        <div class="step">4. Else first enabled acquirer in the scheme-priority list</div>
+      </div>
+      <div style="overflow-x: auto; background: var(--panel); border: 2px solid var(--border); border-radius: 8px; box-shadow: var(--shadow); margin-top: 16px;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+          <thead>
+            <tr style="background: var(--panel-3);">
+              <th style="text-align: left; padding: 10px 12px; border-bottom: 2px solid var(--border); color: var(--accent);">Scheme</th>
+              <th style="text-align: left; padding: 10px 12px; border-bottom: 2px solid var(--border); color: var(--accent);">Priority Order</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td style="padding: 8px 12px; border-bottom: 1px solid var(--border);"><code>visa</code>, <code>mastercard</code></td><td style="padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--accent-3);">NomuPay → Airwallex</td></tr>
+            <tr><td style="padding: 8px 12px; border-bottom: 1px solid var(--border);"><code>amex</code>, <code>jcb</code>, <code>unionpay</code>, <code>discover</code>, <code>diners</code></td><td style="padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--accent-3);">Airwallex only</td></tr>
+            <tr><td style="padding: 8px 12px;">Wallet methods</td><td style="padding: 8px 12px; color: var(--accent-3);">Airwallex</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callouts" style="margin-top: 12px;">
+        <div class="callout"><strong>Deterministic idempotency</strong> → payouts use <code>request_id="payout-#{payout.id}"</code> so retries are safe and can never double-spend.</div>
+        <div class="callout"><strong>Terminal config surfaces routing</strong> → <code>acquirer</code>, <code>acquirer_routing</code>, per-acquirer <code>acquirer_config</code>, <code>supported_card_schemes</code>, and <code>wallet_methods</code> all come down in the same response so the terminal never has to guess.</div>
+      </div>
+
+      <h3 id="airwallex-payout" style="margin-top: 24px; font-family: 'Press Start 2P', 'Space Mono', monospace; font-size: 14px; letter-spacing: 0.5px; text-transform: uppercase; color: var(--accent);">Payout Settlement — Live in Prod</h3>
+      <p>
+        <span style="display: inline-block; background: #1f6f3a; color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-family: 'Space Mono', monospace; letter-spacing: 0.5px;">LIVE IN PROD SINCE 2026-05-07</span>
+      </p>
+      <p class="section-note">Two scheduled jobs handle the Airwallex payout cycle, with a third service guarding the beneficiary side. HKD only today; SG / MY / TH are phase 2 — wired in the codebase but not yet scheduled.</p>
+      <div class="grid-2" style="margin-top: 16px;">
+        <div class="card">
+          <h3><code>AirwallexPayoutSettlementJob</code></h3>
+          <ul>
+            <li>Scheduled <strong>daily at 15:00 Asia/Hong_Kong</strong></li>
+            <li><code>enabled: true</code> in <code>config/sidekiq_worker.yml</code></li>
+            <li><strong>HKD only</strong> in production today</li>
+            <li>Sweeps eligible payouts, builds transfers, marks status</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3><code>AirwallexSettlementReportPollJob</code></h3>
+          <ul>
+            <li>Scheduled <strong>daily at 06:00 Asia/Hong_Kong</strong></li>
+            <li>Reconciles settlement reports against local payout state</li>
+            <li>Catches anything the 15:00 job left in flight overnight</li>
+          </ul>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top: 16px;">
+        <div class="card">
+          <h3><code>Airwallex::BeneficiaryService</code></h3>
+          <p>Before each transfer, the service ensures an <strong>active</strong> Airwallex beneficiary exists for the merchant bank account. If the beneficiary is missing or inactive, it's created/refreshed first. No transfer fires against a stale beneficiary record.</p>
+        </div>
+        <div class="card">
+          <h3>MY Auto-Sweep Gate</h3>
+          <p>When the merchant region is MY <em>and</em> the <code>airwallex_account.uploaded_files['linked_bank_account']</code> breadcrumb is present, the payout service marks the payout <code>in_transit</code> and <strong>skips the <code>/transfers/create</code> call</strong>. Airwallex auto-sweep plus the 06:00 settlement reconciliation handle the rest.</p>
+          <p class="meta" style="margin-top: 8px;">This is why the MY linked-bank breadcrumb matters even though admin onboarding for MY is not fully wired yet.</p>
+        </div>
+      </div>
+      <div class="callouts" style="margin-top: 12px;">
+        <div class="callout"><strong>Transfer API version pinned</strong> → <code>TRANSFER_API_VERSION = '2024-09-27'</code> in <code>airwallex_helper.rb</code>. Bumping this is a change-managed operation, not a casual edit.</div>
+        <div class="callout"><strong>Retry-safe by construction</strong> → deterministic <code>request_id="payout-#{payout.id}"</code> means re-running the job after a crash can never produce a duplicate transfer.</div>
+      </div>
+
+      <h3 id="airwallex-webhooks" style="margin-top: 24px; font-family: 'Press Start 2P', 'Space Mono', monospace; font-size: 14px; letter-spacing: 0.5px; text-transform: uppercase; color: var(--accent);">Webhook Surface</h3>
+      <p class="section-note">All async truth about Airwallex flows back through <code>/airwallex/webhooks</code>. The signature, the persistence order, and the RFI safeguard are the three pieces worth memorising.</p>
+      <div class="grid-2" style="margin-top: 16px;">
+        <div class="card">
+          <h3>Signature &amp; Replay Window</h3>
+          <ul>
+            <li>HMAC-SHA256 over <code>"#{timestamp}#{raw_body}"</code></li>
+            <li><strong>5-minute replay window</strong> — older timestamps are rejected outright</li>
+            <li>Signature is verified before any business logic runs</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Persist-Before-Dispatch</h3>
+          <p>Every raw payload is written to <code>AirwallexWebhookPayload</code> <strong>before</strong> the dispatcher runs. If a downstream handler raises, the raw event is still on disk and re-playable. Auditability is a property of the table, not the handler.</p>
+        </div>
+      </div>
+      <div style="overflow-x: auto; background: var(--panel); border: 2px solid var(--border); border-radius: 8px; box-shadow: var(--shadow); margin-top: 16px;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+          <thead>
+            <tr style="background: var(--panel-3);">
+              <th style="text-align: left; padding: 10px 12px; border-bottom: 2px solid var(--border); color: var(--accent);">Event Family</th>
+              <th style="text-align: left; padding: 10px 12px; border-bottom: 2px solid var(--border); color: var(--accent);">What it drives</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td style="padding: 8px 12px; border-bottom: 1px solid var(--border);"><code>account.*</code></td><td style="padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--ink-soft);">Onboarding status transitions</td></tr>
+            <tr><td style="padding: 8px 12px; border-bottom: 1px solid var(--border);"><code>rfi.*</code></td><td style="padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--ink-soft);">RFI created / resolved (see safeguard below)</td></tr>
+            <tr><td style="padding: 8px 12px; border-bottom: 1px solid var(--border);"><code>payment_intent.*</code></td><td style="padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--ink-soft);">Card-present + wallet PI lifecycle (incl. <code>REQUIRES_CAPTURE</code>)</td></tr>
+            <tr><td style="padding: 8px 12px; border-bottom: 1px solid var(--border);"><code>payment_attempt.*</code></td><td style="padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--ink-soft);">Attempt-level outcomes under a PI</td></tr>
+            <tr><td style="padding: 8px 12px; border-bottom: 1px solid var(--border);"><code>refund.*</code></td><td style="padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--ink-soft);">Refund success / failure (drives <code>refund_failed</code> broadcast)</td></tr>
+            <tr><td style="padding: 8px 12px; border-bottom: 1px solid var(--border);"><code>dispute.*</code></td><td style="padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--ink-soft);">Chargeback / dispute notifications</td></tr>
+            <tr><td style="padding: 8px 12px;"><code>transfer.*</code></td><td style="padding: 8px 12px; color: var(--ink-soft);">Payout / settlement transfer state</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callouts" style="margin-top: 12px;">
+        <div class="callout"><strong>RFI clear safeguard</strong> → the local <code>rfi_status</code> is only cleared when the webhook's <code>rfi_id</code> matches the currently tracked RFI ID. A stale "resolved" webhook can no longer erase a newer outstanding RFI — a real bug from before this guard existed.</div>
       </div>
     </section>
 
