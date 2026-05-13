@@ -689,7 +689,13 @@
         <a href="#acronyms">Acronyms A–Z</a>
         <a href="#ids">IDs</a>
         <a href="#security">Security</a>
-        <a href="#keys">Keys</a>
+        <a href="#key-management">Key mgmt</a>
+        <a href="#km-authority">Authority</a>
+        <a href="#km-generation">Generation</a>
+        <a href="#km-injection">Injection</a>
+        <a href="#km-decryption">Decryption</a>
+        <a href="#km-rotation">Rotation</a>
+        <a href="#km-compliance">PCI scope</a>
         <a href="#emv">EMV</a>
         <a href="#ops">Operations</a>
         <a href="#platforms">Platforms</a>
@@ -1133,9 +1139,10 @@ classDef decision fill:#ffffff,stroke:#475569,color:#0f172a,stroke-width:2px;
         </div>
         <div class="card wiki-entry" data-terms="Sunmi RKI,DUKPT,KSN,KCV">
           <h3>2. The locksmith loads the keys</h3>
-          <p>Provisioning kicks off Sunmi RKI so the terminal can safely encrypt payment data. Without key upload, assignment, and injection confirmation, the rest of the story stalls.</p>
-          <p class="meta">Key terms: Sunmi RKI, DUKPT, KSN, KCV</p>
+          <p>The terminal asks Sunmi Cloud for a one-way wrapper — its own RSA protect key — and hands the public half to Hero Plus. Hero Plus then performs the security pivot: it pulls the BDK component shares from separate custodians, XORs them back into a real BDK <em>in application memory only</em>, and immediately derives this specific terminal's IPEK. The IPEK is wrapped under the terminal's protect key, the reconstructed BDK is zeroised, and only the wrapped bundle is uploaded to Sunmi Cloud. Sunmi assigns the wrapped key to the terminal's serial (with <code>pin_key_index = 1</code> for Airwallex, <code>2</code> for NomuPay) and schedules an injection task. On the terminal's next check-in the Secure Element unwraps the IPEK with its protect private key and loads it. The terminal reports back a KCV; Hero Plus checks it matches the expected value derived in memory earlier. From that point forward the gateway HSM and the terminal SE share a derivation chain that nobody else can read.</p>
+          <p class="meta">Key terms: Sunmi RKI, DUKPT, KSN, KCV, BDK, IPEK</p>
           <p class="example">Key endpoints: POST /admin/pos_terminals/:id/provision_rki, POST /admin/pos_terminals/:id/sync_rki</p>
+          <p><a href="#key-management">See the full Key Management section →</a></p>
           <details class="details">
             <summary>Learn more</summary>
             <p>Behind the scenes, Hero Plus talks to Sunmi Cloud to upload keys, assign them to the device serial, and monitor task completion.</p>
@@ -2672,10 +2679,8 @@ classDef decision fill:#ffffff,stroke:#475569,color:#0f172a,stroke-width:2px;
         </div>
         <div class="card wiki-entry" data-terms="DUKPT,BDK,IPEK,KSN">
           <h3>DUKPT</h3>
-          <p><strong>What it is:</strong> A key system that creates a fresh encryption key for every transaction.</p>
-          <p><strong>Where it fits:</strong> The terminal encrypts PAN/track/PIN before sending to Hero Plus.</p>
-          <p><strong>Why it matters:</strong> A stolen key cannot decrypt old transactions.</p>
-          <p class="meta">Related: BDK, IPEK, KSN</p>
+          <p>Derived Unique Key Per Transaction. Each card swipe encrypts under a fresh working key that the terminal Secure Element derives from its injected IPEK plus a KSN counter. The gateway HSM, holding the original BDK, can recompute the same working key to decrypt. Nobody in between (Hero Plus, Sunmi Cloud) can. After ~1 million transactions per terminal the KSN counter exhausts and the terminal must be re-injected.</p>
+          <p class="meta">Related: BDK (root, in HSM), IPEK (per-terminal seed), KSN (counter), KCV (post-injection check). See <a href="#km-injection">Injection</a> and <a href="#km-decryption">Decryption Authority</a>.</p>
         </div>
         <div class="card wiki-entry" data-terms="EMV,TLV,AID,TVR,TSI,CVM">
           <h3>EMV + TLV</h3>
@@ -2700,10 +2705,8 @@ classDef decision fill:#ffffff,stroke:#475569,color:#0f172a,stroke-width:2px;
         </div>
         <div class="card wiki-entry" data-terms="RKI,Sunmi Cloud,KCV">
           <h3>RKI</h3>
-          <p><strong>What it is:</strong> Remote Key Injection via Sunmi Cloud.</p>
-          <p><strong>Where it fits:</strong> Setup step before a terminal can accept card payments.</p>
-          <p><strong>Why it matters:</strong> Keys are injected securely without shipping hardware back.</p>
-          <p class="meta">Related: Sunmi Cloud, KCV</p>
+          <p>Remote Key Injection — five-step Sunmi Cloud flow: getProtectKey → saveInitialKey → uploadKey → assignKey → createTask. The pivot is <code>saveInitialKey</code>: Hero Plus reconstructs the BDK from XOR-split custodian shares in application memory only, derives the terminal's IPEK, wraps it under the terminal's protect key, then immediately zeroises the BDK. Sunmi Cloud only ever sees wrapped material.</p>
+          <p class="meta">Related: BDK, IPEK, KCV, pin_key_index. See <a href="#km-injection">Injection</a>.</p>
         </div>
       </div>
     </section>
@@ -2889,24 +2892,111 @@ classDef decision fill:#ffffff,stroke:#475569,color:#0f172a,stroke-width:2px;
       </div>
     </section>
 
-    <section id="keys">
-      <h2 class="section-title">Keys and Encryption</h2>
-      <p class="section-note">Key terms that protect card data and satisfy PCI requirements.</p>
-      <div class="glossary">
-        <div class="term"><h4>DUKPT</h4><p>Derived Unique Key Per Transaction. New key for every payment.</p><div class="tags"><span class="tag">Payments</span></div></div>
-        <div class="term"><h4>BDK</h4><p>Base Derivation Key. Root key for DUKPT.</p><div class="tags"><span class="tag">Setup</span></div></div>
-        <div class="term"><h4>IPEK</h4><p>Initial PIN Encryption Key. Unique per terminal.</p><div class="tags"><span class="tag">Setup</span></div></div>
-        <div class="term"><h4>KSN</h4><p>Key Serial Number. Tracks key derivation state.</p><div class="tags"><span class="tag">Setup</span><span class="tag">Payments</span></div></div>
-        <div class="term"><h4>KCV</h4><p>Key Check Value. Verifies key correctness.</p><div class="tags"><span class="tag">Setup</span></div></div>
-        <div class="term"><h4>P2PE</h4><p>Point-to-Point Encryption. Protects card data end-to-end.</p><div class="tags"><span class="tag">Compliance</span></div></div>
-        <div class="term"><h4>PCI DSS D-SP</h4><p>PCI standard for service providers handling card data.</p><div class="tags"><span class="tag">Compliance</span></div></div>
-        <div class="term"><h4>CDE</h4><p>Cardholder Data Environment. Network segment for card data.</p><div class="tags"><span class="tag">Compliance</span></div></div>
-        <div class="term"><h4>HSM</h4><p>Hardware Security Module. Protects sensitive keys.</p><div class="tags"><span class="tag">Security</span></div></div>
-        <div class="term"><h4>TLS 1.2+</h4><p>Secure transport encryption for API calls.</p><div class="tags"><span class="tag">Security</span></div></div>
-        <div class="term"><h4>AES-256-GCM</h4><p>Preferred cipher suite for PCI-compliant TLS.</p><div class="tags"><span class="tag">Security</span></div></div>
-        <div class="term"><h4>3DES-ECB</h4><p>Legacy cipher used in Sunmi RKI key wrapping.</p><div class="tags"><span class="tag">Sunmi</span></div></div>
-        <div class="term"><h4>RSA (PKCS1)</h4><p>Asymmetric encryption used in key exchange.</p><div class="tags"><span class="tag">Sunmi</span></div></div>
-      </div>
+    <section id="key-management">
+      <h2 class="section-title">Key Management — Generation, Injection, Revocation</h2>
+      <p class="section-note">Five questions, one answer each: who generates the key, who injects it, who custodies the master, who can decrypt protected data, and who can revoke trust.</p>
+
+      <h3 id="km-authority">Authority Map — Who Holds What</h3>
+      <p>Each row names a key, where it physically resides, who manages its lifecycle, and the only party that can read it in clear.</p>
+      <style>
+        .km-table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.92rem;}
+        .km-table th,.km-table td{border:1px solid rgba(255,255,255,.12);padding:.55rem .75rem;text-align:left;vertical-align:top;}
+        .km-table thead th{background:rgba(140,255,0,.08);font-weight:600;letter-spacing:.02em;}
+        .km-table tbody tr:nth-child(even){background:rgba(255,255,255,.025);}
+        .km-table code{font-size:.88em;}
+      </style>
+      <table class="km-table">
+        <thead>
+          <tr><th>Key</th><th>Where it lives</th><th>Who manages</th><th>Who can read it in clear</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>BDK (Base Derivation Key)</strong></td><td>Inside gateway HSM (NomuPay HSM or Airwallex HSM)</td><td>Acquirer / gateway operator</td><td>Nobody outside the HSM. Never exported in clear.</td></tr>
+          <tr><td><strong>IPEK (Initial PIN Encryption Key)</strong></td><td>Derived per terminal from <code>BDK + KSN</code> inside the HSM</td><td>Gateway HSM derives it; Hero Plus relays it wrapped</td><td>Nobody in clear. Wrapped form transits Hero Plus and Sunmi Cloud.</td></tr>
+          <tr><td><strong>DUKPT working keys</strong></td><td>Inside terminal Secure Element only</td><td>Terminal derives them from <code>IPEK + KSN</code> counter</td><td>Terminal SE only. Never leave the device.</td></tr>
+          <tr><td><strong>BDK component shares</strong></td><td>Split across multiple custodians (key ceremony)</td><td>Ops custodians (separation of duties)</td><td>Only reconstructed in Hero Plus app memory during a single <code>saveInitialKey</code> call. Never persisted.</td></tr>
+          <tr><td><strong>Sunmi protect key (RSA PKCS#1)</strong></td><td>Terminal Secure Element</td><td>Sunmi terminal generates it</td><td>Terminal SE holds private key; Hero Plus receives public key for wrapping uploads.</td></tr>
+          <tr><td><strong>Device JWT (HS256)</strong></td><td>Hero Plus credentials</td><td>Hero Plus</td><td>Hero Plus app signs and verifies.</td></tr>
+          <tr><td><strong>Activation keypair (ES256, P-256)</strong></td><td>Terminal Secure Element</td><td>Terminal generates during activation</td><td>Terminal SE holds private key. Hero Plus stores public key only.</td></tr>
+          <tr><td><strong>PIN block (encrypted under DUKPT key)</strong></td><td>Travels terminal &rarr; gateway HSM</td><td>Wire-transit only</td><td>Gateway HSM only. Hero Plus passes it through opaquely.</td></tr>
+          <tr><td><strong>PAN / Track data</strong></td><td>Encrypted under DUKPT key end-to-end</td><td>P2PE-protected</td><td>Gateway HSM only.</td></tr>
+        </tbody>
+      </table>
+      <p class="callout"><strong>Hero Plus application servers cannot decrypt any card-data-path ciphertext. That is what keeps the Hero Plus persistent layer outside the PCI DSS Cardholder Data Environment.</strong></p>
+
+      <h3 id="km-generation">Generation — Where Keys Are Born</h3>
+      <dl>
+        <dt><strong>Gateway-generated</strong></dt>
+        <dd><code>BDK</code> created inside acquirer HSM during onboarding; never extractable in clear. <code>IPEK</code> derived per terminal from <code>BDK + KSN_initial</code> inside the same HSM, exported only under a wrapping key (the Sunmi protect key for our injection flow).</dd>
+        <dt><strong>Terminal-generated</strong></dt>
+        <dd>During first boot/activation, the terminal SE generates an ES256 (P-256) keypair for activation signing and the RSA PKCS#1 protect keypair used by Sunmi RKI step 1. Both private halves stay in the SE for the device's lifetime.</dd>
+        <dt><strong>Platform-generated</strong></dt>
+        <dd>Hero Plus generates the HS256 secret used to sign Device JWTs (90-day terminal auth tokens). Stored in encrypted credentials, rotated on incident or schedule.</dd>
+      </dl>
+
+      <h3 id="km-injection">Injection — How Keys Reach the Terminal (Sunmi RKI, 5 steps)</h3>
+      <ol>
+        <li><strong><code>getProtectKey</code></strong> — Terminal &rarr; Sunmi Cloud &rarr; Hero Plus. Terminal returns its RSA public protect key. Used as the wrapping key for the <code>IPEK</code> we are about to inject.</li>
+        <li><strong><code>saveInitialKey</code></strong> — Hero Plus reconstructs the <code>BDK</code> from XOR-split custodian components <strong>in application memory only</strong> (no persistence, no logs). Hero Plus then derives the <code>IPEK</code> for this specific terminal/acquirer/<code>pin_key_index</code> combination, wraps it under the protect key from step 1, and posts it to Sunmi Cloud. The reconstructed <code>BDK</code> is zeroised the moment the call returns.</li>
+        <li><strong><code>uploadKey</code></strong> — Sunmi Cloud stores the wrapped <code>IPEK</code>. Sunmi cannot decrypt it (they hold the wrapped form, not the protect private key).</li>
+        <li><strong><code>assignKey</code></strong> — Sunmi Cloud binds the wrapped <code>IPEK</code> to a specific terminal serial number plus a <code>pin_key_index</code>. Hero Plus chooses the index per acquirer: <strong>Airwallex = index 1, NomuPay = index 2</strong> (so a single terminal can hold injected keys for both acquirers simultaneously).</li>
+        <li><strong><code>createTask</code></strong> — Sunmi Cloud schedules the actual injection. On the terminal's next check-in, Sunmi pushes the wrapped <code>IPEK</code> to the device, which uses its protect private key to unwrap and load it into the SE.</li>
+      </ol>
+      <p>After step 5, the terminal computes a <strong><code>KCV</code> (Key Check Value)</strong> over the loaded key and reports it back. Hero Plus verifies the <code>KCV</code> matches the expected value derived during step 2, confirming the injection landed intact. PaperTrail logs every step.</p>
+      <p class="callout"><strong>The XOR-reconstruction in step 2 is the security pivot.</strong> No single custodian's component is sufficient to derive a real <code>IPEK</code>; an attacker would need to compromise every component holder simultaneously AND the Hero Plus app server during a <code>saveInitialKey</code> window. The reconstructed <code>BDK</code> never touches disk, never logs, never enters the GC heap longer than the call frame.</p>
+
+      <h3 id="km-decryption">Decryption Authority — Who Can Read What</h3>
+      <ul>
+        <li><strong>Terminal Secure Element</strong> — derives DUKPT working keys from <code>IPEK + KSN</code> counter; encrypts PIN block, PAN, and track data; never reveals working keys to the host OS.</li>
+        <li><strong>Gateway HSM (NomuPay or Airwallex)</strong> — the <strong>only</strong> entity that can decrypt the PIN block and card ciphertext sent up from the terminal. Holds the master <code>BDK</code> that started the chain.</li>
+        <li><strong>Hero Plus application servers</strong> — see only opaque ciphertext (wrapped <code>IPEK</code> in transit, encrypted PIN blocks at runtime). Cannot decrypt any of it. Stores nothing in clear. This is the structural boundary that keeps Hero Plus out of full PCI DSS scope.</li>
+        <li><strong>Sunmi Cloud</strong> — holds wrapped <code>IPEK</code> during the injection window. Cannot decrypt because the unwrap key (the terminal's protect private key) lives in the terminal SE.</li>
+        <li><strong>BDK component custodians</strong> — each holds a single XOR share. No custodian can recover the <code>BDK</code> alone.</li>
+      </ul>
+
+      <h3 id="km-rotation">Rotation, Exhaustion, and Revocation</h3>
+      <dl>
+        <dt><strong>DUKPT counter exhaustion</strong></dt>
+        <dd>Each terminal can derive ~1 million unique working keys (<code>KSN</code> 21-bit counter). On exhaustion the terminal stops processing card payments until re-injection. Hero Plus monitors <code>KSN</code> counters and queues re-injection well before the ceiling.</dd>
+        <dt><strong>BDK rotation</strong></dt>
+        <dd>Initiated by the gateway HSM operator (security incident, compliance cadence, or scheduled). Hero Plus re-runs the 5-step RKI flow against every active terminal under that <code>BDK</code>, producing new <code>IPEK</code>s from the new <code>BDK</code>.</dd>
+        <dt><strong>Terminal decommission</strong></dt>
+        <dd>Admin disables the <code>PosTerminal</code> record &rarr; Hero Plus calls Sunmi Cloud <code>assignKey</code> with a zeroising placeholder &rarr; on next check-in the terminal SE wipes all injected keys. The Device JWT is invalidated immediately so the terminal cannot call POS APIs even if the wipe is delayed.</dd>
+        <dt><strong>Device JWT revocation</strong></dt>
+        <dd>Independent of card keys. Hero Plus revokes the JWT immediately on incident; the next API call from the terminal returns 401 and the terminal must re-activate (which triggers a fresh RKI cycle).</dd>
+        <dt><strong>Lost or stolen terminal</strong></dt>
+        <dd>Both paths above run in parallel: JWT revoked first (seconds), zeroising key task created second (next check-in or never, if the device is offline forever).</dd>
+        <dt><strong>Audit trail</strong></dt>
+        <dd>PaperTrail records every <code>assignKey</code>, <code>createTask</code>, and JWT revoke. Sunmi Cloud retains its own injection audit log keyed by terminal serial.</dd>
+      </dl>
+
+      <h3 id="km-compliance">PCI DSS Scope Boundary</h3>
+      <p>The boundary is drawn by where clear key material can exist.</p>
+      <ul>
+        <li><strong>Inside CDE:</strong> Terminal SE, the wire between terminal and gateway, and the gateway HSM. P2PE-validated.</li>
+        <li><strong>Adjacent (handles wrapped or ciphertext only):</strong> Hero Plus application servers, Sunmi Cloud.</li>
+        <li><strong>Outside scope:</strong> Hero Plus admin UI, the merchant dashboard, batch close records.</li>
+      </ul>
+      <p><em>Because Hero Plus never holds a clear card key, a clear PAN, a clear PIN block, or any <code>BDK</code> component on disk, the Hero Plus persistent layer falls outside the Cardholder Data Environment. The only PCI-sensitive memory window is the few milliseconds inside a single <code>saveInitialKey</code> call, which is documented, audited, and bracketed by explicit zeroisation.</em></p>
+
+      <section id="keys">
+        <h3>Quick Reference Glossary</h3>
+        <p class="section-note">Key terms that protect card data and satisfy PCI requirements.</p>
+        <div class="glossary">
+          <div class="term"><h4>DUKPT</h4><p>Derived Unique Key Per Transaction. New key for every payment.</p><div class="tags"><span class="tag">Payments</span></div></div>
+          <div class="term"><h4>BDK</h4><p>Base Derivation Key. Root key for DUKPT.</p><div class="tags"><span class="tag">Setup</span></div></div>
+          <div class="term"><h4>IPEK</h4><p>Initial PIN Encryption Key. Unique per terminal.</p><div class="tags"><span class="tag">Setup</span></div></div>
+          <div class="term"><h4>KSN</h4><p>Key Serial Number. Tracks key derivation state.</p><div class="tags"><span class="tag">Setup</span><span class="tag">Payments</span></div></div>
+          <div class="term"><h4>KCV</h4><p>Key Check Value. Verifies key correctness.</p><div class="tags"><span class="tag">Setup</span></div></div>
+          <div class="term"><h4>P2PE</h4><p>Point-to-Point Encryption. Protects card data end-to-end.</p><div class="tags"><span class="tag">Compliance</span></div></div>
+          <div class="term"><h4>PCI DSS D-SP</h4><p>PCI standard for service providers handling card data.</p><div class="tags"><span class="tag">Compliance</span></div></div>
+          <div class="term"><h4>CDE</h4><p>Cardholder Data Environment. Network segment for card data.</p><div class="tags"><span class="tag">Compliance</span></div></div>
+          <div class="term"><h4>HSM</h4><p>Hardware Security Module. Protects sensitive keys.</p><div class="tags"><span class="tag">Security</span></div></div>
+          <div class="term"><h4>TLS 1.2+</h4><p>Secure transport encryption for API calls.</p><div class="tags"><span class="tag">Security</span></div></div>
+          <div class="term"><h4>AES-256-GCM</h4><p>Preferred cipher suite for PCI-compliant TLS.</p><div class="tags"><span class="tag">Security</span></div></div>
+          <div class="term"><h4>3DES-ECB</h4><p>Legacy cipher used in Sunmi RKI key wrapping.</p><div class="tags"><span class="tag">Sunmi</span></div></div>
+          <div class="term"><h4>RSA (PKCS1)</h4><p>Asymmetric encryption used in key exchange.</p><div class="tags"><span class="tag">Sunmi</span></div></div>
+        </div>
+      </section>
     </section>
 
     <section id="emv">
